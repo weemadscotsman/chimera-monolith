@@ -1,0 +1,23 @@
+{
+  "goal_id": "187677c90ce204ef",
+  "description": "Build user authentication system",
+  "goal_type": "mission",
+  "parent_id": null,
+  "subgoals": [],
+  "status": "GoalStatus.PENDING",
+  "priority": "GoalPriority.HIGH",
+  "created_at": 1771268707.4740407,
+  "started_at": null,
+  "completed_at": null,
+  "deadline": null,
+  "estimated_duration": null,
+  "success_criteria": [],
+  "failure_conditions": [],
+  "context": {},
+  "depends_on": [],
+  "blocks": [],
+  "progress": 0.0,
+  "progress_notes": [],
+  "tags": [],
+  "source": "user"
+}

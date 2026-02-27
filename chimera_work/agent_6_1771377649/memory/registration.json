@@ -1,0 +1,11 @@
+{
+  "agent_id": "agent_6_1771377649",
+  "name": "CodeDemon-X",
+  "capabilities": [
+    "code_review",
+    "write_file",
+    "ai_code"
+  ],
+  "status": "active",
+  "started_at": 1771377650.0390265
+}

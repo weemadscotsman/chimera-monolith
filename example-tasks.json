@@ -1,0 +1,34 @@
+[
+  {
+    "id": "task_001",
+    "title": "Design UI mockups",
+    "description": "Create Figma mockups for the image generator interface",
+    "budget": 100,
+    "deliverable_type": "IMAGE",
+    "dependencies": []
+  },
+  {
+    "id": "task_002",
+    "title": "Build frontend",
+    "description": "Implement React frontend based on mockups",
+    "budget": 200,
+    "deliverable_type": "CODE",
+    "dependencies": ["task_001"]
+  },
+  {
+    "id": "task_003",
+    "title": "Backend API",
+    "description": "Create API endpoints for image generation",
+    "budget": 150,
+    "deliverable_type": "CODE",
+    "dependencies": []
+  },
+  {
+    "id": "task_004",
+    "title": "Integration testing",
+    "description": "Test full end-to-end flow",
+    "budget": 50,
+    "deliverable_type": "TEXT",
+    "dependencies": ["task_002", "task_003"]
+  }
+]

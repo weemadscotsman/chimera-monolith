@@ -1,0 +1,26 @@
+{
+  "goal_id": "234fb73671d5cf5a_sub_1",
+  "description": "Design solution approach",
+  "goal_type": "task",
+  "parent_id": "234fb73671d5cf5a",
+  "subgoals": [],
+  "status": "GoalStatus.PENDING",
+  "priority": "GoalPriority.HIGH",
+  "created_at": 1771268731.7447903,
+  "started_at": null,
+  "completed_at": null,
+  "deadline": null,
+  "estimated_duration": null,
+  "success_criteria": [
+    "Approach documented",
+    "Edge cases considered"
+  ],
+  "failure_conditions": [],
+  "context": {},
+  "depends_on": [],
+  "blocks": [],
+  "progress": 0.0,
+  "progress_notes": [],
+  "tags": [],
+  "source": "user"
+}

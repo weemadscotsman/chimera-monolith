@@ -1,0 +1,10 @@
+{
+  "agent_id": "agent_3_1771377452",
+  "name": "Helper-1",
+  "capabilities": [
+    "echo",
+    "analyze"
+  ],
+  "status": "active",
+  "started_at": 1771377453.0394235
+}

@@ -1,0 +1,23 @@
+{
+  "goal_id": "ac7e45f45a570977",
+  "description": "Explore the codebase structure",
+  "goal_type": "objective",
+  "parent_id": null,
+  "subgoals": [],
+  "status": "GoalStatus.PENDING",
+  "priority": "GoalPriority.HIGH",
+  "created_at": 1771268461.0050657,
+  "started_at": null,
+  "completed_at": null,
+  "deadline": null,
+  "estimated_duration": null,
+  "success_criteria": [],
+  "failure_conditions": [],
+  "context": {},
+  "depends_on": [],
+  "blocks": [],
+  "progress": 0.0,
+  "progress_notes": [],
+  "tags": [],
+  "source": "user"
+}

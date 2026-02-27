@@ -1,0 +1,2 @@
+# API keys moved to .env file
+# Add your keys to the .env file instead

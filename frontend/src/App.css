@@ -1,0 +1,339 @@
+/* PREMIUM CYBERPUNK DESIGN SYSTEM */
+:root {
+    /* Colors */
+    --neon-green: #00ff9d;
+    --neon-blue: #00f0ff;
+    --neon-red: #ff2a2a;
+    --bg-dark: #050505;
+    --bg-panel: rgba(20, 20, 25, 0.7);
+    --grid-color: rgba(0, 255, 157, 0.05);
+
+    /* Fonts */
+    --font-display: 'Rajdhani', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+
+    /* Spacing */
+    --space-sm: 8px;
+    --space-md: 16px;
+    --space-lg: 32px;
+
+    /* Effects */
+    --glow: 0 0 10px rgba(0, 255, 157, 0.3);
+    --border-glow: 0 0 5px rgba(0, 255, 157, 0.5);
+    --glass: blur(10px);
+}
+
+body {
+    margin: 0;
+    background-color: var(--bg-dark);
+    color: #e0e0e0;
+    font-family: var(--font-display);
+    overflow-x: hidden;
+    background-image:
+        linear-gradient(var(--grid-color) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+    background-size: 50px 50px;
+    min-height: 100vh;
+}
+
+/* --- Layout Containers --- */
+
+.app-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 var(--space-lg);
+    position: relative;
+    z-index: 1;
+    padding-top: 100px;
+    /* Space for fixed nav */
+    padding-bottom: 50px;
+}
+
+/* --- Navigation --- */
+
+.nav-hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--space-md) var(--space-lg);
+    background: rgba(5, 5, 5, 0.82);
+    backdrop-filter: var(--glass);
+    -webkit-backdrop-filter: var(--glass);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+
+    /* Sticky/Fixed positioning */
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.nav-hud a {
+    color: rgba(255, 255, 255, 0.6);
+    text-decoration: none;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    letter-spacing: 2px;
+    transition: all 0.3s;
+    text-transform: uppercase;
+    padding: 10px;
+    border: 1px solid transparent;
+}
+
+.nav-hud a:hover,
+.nav-hud a.active {
+    color: var(--neon-green);
+    text-shadow: 0 0 8px var(--neon-green);
+    border-color: rgba(0, 255, 157, 0.2);
+    background: rgba(0, 255, 157, 0.05);
+}
+
+/* --- Typography --- */
+
+h1 {
+    font-size: 4rem;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin: 0;
+    line-height: 0.9;
+    letter-spacing: -2px;
+    background: linear-gradient(to bottom, #fff, #aaa);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+h2 {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--neon-green);
+    letter-spacing: 4px;
+    margin-bottom: var(--space-lg);
+    text-transform: uppercase;
+}
+
+.subtitle {
+    font-family: var(--font-mono);
+    color: var(--neon-blue);
+    font-size: 12px;
+    letter-spacing: 2px;
+    margin-top: 10px;
+    display: block;
+}
+
+/* --- Components --- */
+
+.panel {
+    background: var(--bg-panel);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    backdrop-filter: var(--glass);
+    padding: 40px;
+    border-radius: 0;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 30px;
+}
+
+.panel::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--neon-green), transparent);
+}
+
+.panel::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 20px;
+    height: 20px;
+    border-bottom: 2px solid var(--neon-green);
+    border-right: 2px solid var(--neon-green);
+}
+
+.data-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+    margin-top: 40px;
+}
+
+.data-card {
+    background: rgba(0, 0, 0, 0.3);
+    padding: 20px;
+    border-left: 2px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.3s;
+}
+
+.data-card:hover {
+    border-left-color: var(--neon-green);
+    background: rgba(0, 255, 157, 0.05);
+}
+
+.data-label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: #888;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+}
+
+.data-value {
+    font-size: 18px;
+    font-weight: 600;
+    color: #fff;
+    word-break: break-all;
+}
+
+.data-value.mono {
+    font-family: var(--font-mono);
+    font-size: 14px;
+}
+
+.data-value.highlight {
+    color: var(--neon-green);
+    text-shadow: 0 0 10px rgba(0, 255, 157, 0.4);
+}
+
+/* --- Buttons --- */
+
+.cyber-btn {
+    background: transparent;
+    border: 1px solid var(--neon-green);
+    color: var(--neon-green);
+    font-family: var(--font-mono);
+    padding: 15px 30px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 20px;
+    position: relative;
+    overflow: hidden;
+}
+
+.cyber-btn:hover {
+    background: var(--neon-green);
+    color: #000;
+    box-shadow: 0 0 20px rgba(0, 255, 157, 0.5);
+}
+
+.cyber-btn:active {
+    transform: scale(0.98);
+}
+
+.cyber-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    border-color: #555;
+    color: #555;
+}
+
+/* --- Inputs --- */
+
+.cyber-input {
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid #333;
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 24px;
+    padding: 20px;
+    width: 100%;
+    box-sizing: border-box;
+    outline: none;
+    transition: all 0.3s;
+    text-align: center;
+}
+
+.cyber-input:focus {
+    border-color: var(--neon-blue);
+    box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
+}
+
+/* --- Utilities --- */
+
+.status-active {
+    color: var(--neon-green);
+}
+
+.status-waiting {
+    color: var(--neon-blue);
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        opacity: 0.5;
+    }
+
+    50% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0.5;
+    }
+}
+
+.scanline {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%);
+    background-size: 100% 4px;
+    pointer-events: none;
+    z-index: 100;
+}
+
+/* --- Warzone Specific --- */
+.warzone-feed {
+    margin-top: 20px;
+}
+
+.twage {
+    background: var(--bg-panel);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 20px;
+    margin-bottom: 20px;
+    transition: all 0.2s;
+}
+
+.twage:hover {
+    border-color: rgba(0, 255, 157, 0.2);
+}
+
+.twage .meta {
+    display: flex;
+    gap: 15px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #888;
+    margin-bottom: 15px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    padding-bottom: 10px;
+}
+
+.twage .coco {
+    color: var(--neon-green);
+}
+
+.twage .type {
+    color: var(--neon-blue);
+}
+
+.twage .content {
+    font-size: 16px;
+    line-height: 1.5;
+}

@@ -1,0 +1,22 @@
+# Poobear Bot - ECOS Kernel Builder
+# Bot: t.me/Poobear_bot
+# Token saved to: telegram_token.txt
+
+# Set these commands with BotFather:
+# /setcommands
+/start - Start the bot and authorize
+/build - Build the ECOS kernel
+/rebuild - Clean rebuild from scratch  
+/status - Check kernel build status
+/test - Run QEMU test (10 seconds)
+/log - View latest build log
+/panic - Emergency stop all processes
+/help - Show all commands
+
+# Set description:
+# /setdescription
+ECOS Kernel Build Bot - Build and test your OS kernel from Telegram
+
+# Set about:
+# /setabout
+I manage kernel builds for ECOS (Teddy OS). Use /build to compile, /test to run in QEMU.

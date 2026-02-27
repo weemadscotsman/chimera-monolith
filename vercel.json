@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "name": "moldyspot",
+  "builds": [
+    {
+      "src": "frontend/package.json",
+      "use": "@vercel/static-build",
+      "config": {
+        "distDir": "dist"
+      }
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "/index.html"
+    }
+  ],
+  "env": {
+    "VITE_WS_URL": "wss://your-backend-url.com/ws"
+  }
+}

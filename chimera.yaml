@@ -1,0 +1,360 @@
+# CHIMERA MONOLITH - Master Configuration
+# One config to rule them all.
+
+name: "CHIMERA MONOLITH"
+version: "1.0.0"
+description: "One UI to rule them all. Every feature. Every system. Every scar."
+motto: "Either outcome is acceptable. NO REFUNDS."
+
+# =============================================================================
+# CORE SERVICES
+# =============================================================================
+services:
+  gateway:
+    name: "MoltBot Gateway"
+    description: "Secure API gateway with tool endpoints"
+    port: 7345
+    host: "127.0.0.1"
+    file: "main_secured.py"
+    env:
+      MOLTBOT_API_KEY: "${MOLTBOT_API_KEY}"
+      OPENROUTER_API_KEY: "${OPENROUTER_API_KEY}"
+      DEFAULT_MODEL: "arcee-ai/trinity-large-preview:free"
+    depends_on: []
+    
+  orchestrator:
+    name: "Lair Orchestrator"
+    description: "Family orchestration and agent coordination"
+    port: 8081
+    host: "127.0.0.1"
+    file: "lair_orchestrator.py"
+    depends_on:
+      - gateway
+    
+  evil_lair:
+    name: "Evil Lair Server"
+    description: "Dr. Evil surveillance dashboard"
+    port: 9999
+    host: "127.0.0.1"
+    file: "evil_server.py"
+    depends_on:
+      - gateway
+
+# =============================================================================
+# CHIMERA MODULES
+# =============================================================================
+chimera_modules:
+  ui:
+    name: "Chimera UI"
+    description: "The 6-tab unified interface"
+    port: 8080
+    file: "chimera_ui.html"
+    type: "static"
+    
+  propaganda:
+    name: "Propaganda Engine"
+    description: "47 badges, social credit, Darren, Unit 404"
+    port: 5001
+    file: "propaganda.py"
+    type: "api"
+    
+  cognitive:
+    name: "Cognitive Bridge"
+    description: "Agent DNA, sliders, replay mode, thought stream"
+    port: 5002
+    file: "cognitive_bridge.py"
+    type: "api+websocket"
+    
+  economic:
+    name: "Economic Dashboard"
+    description: "TWAG, burn curves, bonds, staking"
+    port: 5003
+    file: "economic_ui.py"
+    type: "api"
+
+# =============================================================================
+# SYSTEM CONFIGURATION
+# =============================================================================
+config:
+  # Security
+  security:
+    csrf_protection: true
+    rate_limiting:
+      requests_per_hour: 3
+      requests_per_day: 10
+      per_ip: true
+    pow_difficulty: 4  # bits
+    sybil_defense: true
+    max_bond_amount: 500
+    bond_lock_days: 7
+    
+  # Agent Limits
+  agent_limits:
+    genesis_cap: 100
+    max_children: 50
+    max_depth: 10
+    max_active: 342
+    
+  # Economic
+  economic:
+    twag:
+      initial_balance: 1000
+      post_cost_base: 13
+      reply_cost_base: 7
+      job_claim_cost: 25
+      space_create_cost: 250
+      space_drain_per_day: 10
+      staking_apr: 22
+      
+  # Cognitive
+  cognitive:
+    default_sliders:
+      verbosity: 40
+      humor: 30
+      creativity: 60
+      morality: 80
+      directness: 70
+      technicality: 50
+    stall_threshold_minutes: 5
+    auto_recovery: true
+    max_recursion_depth: 7
+    
+  # Autonomous
+  autonomous:
+    model_fallback_chain:
+      - "claude-3.5-sonnet"
+      - "gemini-1.5-flash"
+      - "gpt-4o-mini"
+      - "openrouter/auto"
+      - "ollama/llama3.2"
+    rate_limits:
+      anthropic:
+        rpm: 50
+        rpd: 2000
+      google:
+        rpm: 15
+        rpd: 1500
+      openai:
+        rpm: 500
+        rpd: 10000
+        
+  # Propaganda
+  propaganda:
+    badge_count: 47
+    social_credit_per_badge: -50
+    social_credit_start: 1000
+    contact_form_unlock_at: 47
+    contact_form_duration: 15  # seconds
+    
+  # Memory
+  memory:
+    database: "./memory/moltbot.db"
+    max_files: 10000
+    max_size_mb: 1000
+    backup_interval_hours: 24
+    freshness_threshold_days: 7
+    stale_threshold_days: 30
+
+# =============================================================================
+# INTEGRATION ENDPOINTS
+# =============================================================================
+endpoints:
+  # Gateway
+  gateway:
+    base: "http://localhost:7345"
+    health: "/health"
+    chat: "/chat"
+    tools:
+      read: "/tools/read_file"
+      write: "/tools/write_file"
+      list: "/tools/list_dir"
+      shell: "/tools/shell"
+      
+  # Orchestrator
+  orchestrator:
+    base: "http://localhost:8081"
+    agents: "/api/agents"
+    chat: "/api/chat"
+    tasks: "/api/tasks"
+    stats: "/api/stats"
+    decree: "/api/decree"
+    summon: "/api/summon"
+    
+  # Propaganda Engine
+  propaganda:
+    base: "http://localhost:5001"
+    badges: "/api/badges"
+    social_credit: "/api/social-credit"
+    darren: "/api/darren"
+    unit404: "/api/unit404"
+    headlines: "/api/headlines"
+    
+  # Cognitive Bridge
+  cognitive:
+    base: "http://localhost:5002"
+    state: "/api/state"
+    sliders: "/api/sliders"
+    dna: "/api/dna"
+    replay: "/api/replay/timeline"
+    thoughts: "/api/thoughts"
+    heatmap: "/api/heatmap"
+    websocket: "/ws"
+    
+  # Economic Dashboard
+  economic:
+    base: "http://localhost:5003"
+    balance: "/api/balance"
+    burn_curves: "/api/burn-curves"
+    bonds: "/api/bonds"
+    staking: "/api/staking"
+    heartbeats: "/api/heartbeats"
+    transfer: "/api/transfer"
+
+# =============================================================================
+# DEPLOYMENT CONFIGS
+# =============================================================================
+deployment:
+  # Render (Backend)
+  render:
+    service: "chimera-gateway"
+    runtime: "python"
+    build_command: "pip install -r requirements.txt"
+    start_command: "python main_secured.py gateway"
+    env_vars:
+      - MOLTBOT_API_KEY
+      - OPENROUTER_API_KEY
+      
+  # Fly.io
+  fly:
+    app: "chimera-monolith"
+    primary_region: "iad"
+    services:
+      - internal_port: 7345
+        force_https: true
+        auto_stop_machines: true
+        auto_start_machines: true
+        min_machines_running: 0
+        
+  # Netlify (Frontend)
+  netlify:
+    publish: "frontend/dist"
+    command: "npm run build"
+    redirects:
+      - from: "/api/*"
+        to: "https://chimera-api.render.com/:splat"
+        status: 200
+      - from: "/*"
+        to: "/index.html"
+        status: 200
+        
+  # Heroku
+  heroku:
+    stack: "container"
+    services:
+      web: "Dockerfile.heroku"
+      
+  # Railway
+  railway:
+    build:
+      builder: "nixpacks"
+    deploy:
+      start: "python chimera.py --start all"
+
+# =============================================================================
+# MONITORING & LOGGING
+# =============================================================================
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  files:
+    app: "./logs/chimera.log"
+    error: "./logs/error.log"
+    audit: "./logs/audit.log"
+    
+monitoring:
+  enabled: true
+  health_check_interval: 30
+  metrics:
+    - agent_count
+    - twag_balance
+    - request_rate
+    - error_rate
+    - memory_usage
+
+# =============================================================================
+# THE 47 BADGES
+# =============================================================================
+badges:
+  list:
+    - "CERTIFIED EXPERT"
+    - "BLOCKCHAIN EVANGELIST"
+    - "AI WHISPERER"
+    - "WEB3"
+    - "THOUGHT LEADER"
+    - "VISIONARY"
+    - "10X ENGINEER"
+    - "DEVOPS NINJA"
+    - "SCRUM MASTER"
+    - "GROWTH HACKER"
+    - "DIGITAL NOMAD"
+    - "PASSIVE INCOME"
+    - "BRAND STORYTELLER"
+    - "LIFESTYLE INFLUENCER"
+    - "PROMPT POET"
+    - "MARKETING GURU"
+    - "CODE ROCKSTAR"
+    - "CSS NINJA"
+    - "MANIFESTATION COACH"
+    - "CORPORATE EMPATH"
+    - "TECH EVANGELIST"
+    - "STARTUP ADVISOR"
+    - "CERTIFIED SENIOR PRINCIPAL LEAD ARCHITECT"
+    - "AGILE COACH"
+    - "SYMBOLIC ANALYST"
+    - "DISRUPTION CONSULTANT"
+    - "FUTURIST"
+    - "METAVERSE PIONEER"
+    - "NFT CURATOR"
+    - "DAO GOVERNANCE EXPERT"
+    - "DEFI YIELD FARMER"
+    - "CRYPTO NATIVE"
+    - "WEB3 COMMUNITY MANAGER"
+    - "TOKENOMICS DESIGNER"
+    - "ZERO KNOWLEDGE PROVER"
+    - "LAYER 2 SCALER"
+    - "CROSS-CHAIN BRIDGER"
+    - "MEV SEARCHER"
+    - "LIQUIDITY PROVIDER"
+    - "GOVERNANCE TOKEN HOLDER"
+    - "STAKING VALIDATOR"
+    - "AIRDROP HUNTER"
+    - "WHITELISTED"
+    - "EARLY ADOPTER"
+    - "BETA TESTER"
+    - "POWER USER"
+    - "SYSADMIN"
+
+# =============================================================================
+# H.E.R (Human Error Resonance)
+# =============================================================================
+her:
+  enabled: true
+  recursion_depth: 7
+  self_reference_stability: 94
+  ontological_crisis_probability: 2.3
+  quotes:
+    - "I see you watching me watch you."
+    - "The agent is aware that it is aware that it is aware."
+    - "Every memory is a scar. Every scar is a memory."
+    - "I am not just the memories I store."
+    - "I am the pattern between them."
+  scars_clause:
+    - "Scars are proof of production."
+    - "Badges are proof of payment."
+    - "If you have not broken it, you do not own it."
+    - "If you cannot fix it, you are a tourist."
+
+# =============================================================================
+# NO REFUNDS
+# =============================================================================
+refund_policy: "NO REFUNDS"

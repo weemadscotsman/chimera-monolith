@@ -1,0 +1,11 @@
+{
+  "agent_id": "agent_7_1771377651",
+  "name": "FileNinja-9",
+  "capabilities": [
+    "shell",
+    "read_file",
+    "analyze"
+  ],
+  "status": "active",
+  "started_at": 1771377652.041709
+}

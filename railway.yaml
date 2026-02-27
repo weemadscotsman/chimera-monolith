@@ -1,0 +1,27 @@
+# Railway deployment configuration
+# Copy this to railway.yaml or use Railway CLI
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.railway
+    port: 3001
+    healthcheck:
+      path: /api/stats
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    env:
+      - NODE_ENV=production
+      - PORT=3001
+    volumes:
+      - /data:/app/backend/data
+
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.gateway
+    port: 7345
+    env:
+      - PORT=7345

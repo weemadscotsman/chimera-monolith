@@ -1,0 +1,9 @@
+# Heroku deployment configuration
+# Use with: heroku stack:set container
+
+build:
+  docker:
+    web: Dockerfile.heroku
+
+run:
+  web: node backend/dist/server.js

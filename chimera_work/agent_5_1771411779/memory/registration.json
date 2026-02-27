@@ -1,0 +1,10 @@
+{
+  "agent_id": "agent_5_1771411779",
+  "name": "Agent-5",
+  "capabilities": [
+    "shell",
+    "analyze"
+  ],
+  "status": "active",
+  "started_at": 1771411779.5631678
+}

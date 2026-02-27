@@ -1,0 +1,71 @@
+"""Example Skill: Code Analyzer
+This demonstrates the self-extension system.
+Place in skills/user/ directory and it will be auto-loaded.
+"""
+import ast
+from pathlib import Path
+from typing import List, Dict
+
+SKILL = {
+    "name": "analyze_code",
+    "description": "Analyze Python code for complexity, imports, and potential issues",
+    "schema": {
+        "type": "object",
+        "properties": {
+            "file_path": {
+                "type": "string",
+                "description": "Path to Python file to analyze"
+            }
+        },
+        "required": ["file_path"]
+    },
+    "handler": "analyze_code_handler"
+}
+
+async def analyze_code_handler(args: Dict, session_id: str, memory_manager) -> Dict:
+    """Analyze a Python file"""
+    file_path = args.get("file_path", "")
+
+    try:
+        with open(file_path, 'r', encoding='utf-8') as f:
+            code = f.read()
+
+        tree = ast.parse(code)
+
+        analysis = {
+            "file": file_path,
+            "lines": len(code.split('\n')),
+            "functions": 0,
+            "classes": 0,
+            "imports": [],
+            "complexity": "low"
+        }
+
+        for node in ast.walk(tree):
+            if isinstance(node, ast.FunctionDef):
+                analysis["functions"] += 1
+            elif isinstance(node, ast.ClassDef):
+                analysis["classes"] += 1
+            elif isinstance(node, ast.Import):
+                for alias in node.names:
+                    analysis["imports"].append(alias.name)
+            elif isinstance(node, ast.ImportFrom):
+                analysis["imports"].append(node.module)
+
+        # Simple complexity check
+        if analysis["functions"] > 10 or analysis["classes"] > 5:
+            analysis["complexity"] = "high"
+        elif analysis["functions"] > 5:
+            analysis["complexity"] = "medium"
+
+        return {
+            "success": True,
+            "analysis": analysis,
+            "summary": f"Found {analysis['functions']} functions, {analysis['classes']} classes"
+        }
+
+    except Exception as e:
+        return {
+            "success": False,
+            "error": str(e)
+        }

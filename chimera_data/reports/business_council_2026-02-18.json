@@ -1,0 +1,78 @@
+{
+  "id": "9c8ea03365884489",
+  "date": "2026-02-18T10:54:24.648284",
+  "summary": "Business Council analyzed 8 expert perspectives. Generated 5 raw findings, merged into 5 unique recommendations. 1 high-priority items require immediate attention. \nTOP PRIORITY: NO BACKUPS CONFIGURED",
+  "top_priorities": [
+    "NO BACKUPS CONFIGURED",
+    "Low New Contact Rate",
+    "Set Up Social Media Tracking",
+    "Low Research Activity",
+    "Enhance Memory System Usage"
+  ],
+  "recommendations": [
+    {
+      "expert": "Security Officer",
+      "priority": 10,
+      "category": "data_protection",
+      "title": "NO BACKUPS CONFIGURED",
+      "description": "Critical: No recent backups found. Data at risk.",
+      "action_items": [
+        "Set up automated backup immediately",
+        "Test backup restoration process",
+        "Enable backup notifications"
+      ],
+      "rationale": "Data loss can be catastrophic - backups are non-negotiable"
+    },
+    {
+      "expert": "Growth Strategist",
+      "priority": 6,
+      "category": "networking",
+      "title": "Low New Contact Rate",
+      "description": "Only 2 new contacts added this week. Consider expanding networking efforts.",
+      "action_items": [
+        "Attend one networking event this week",
+        "Reach out to 5 new prospects",
+        "Post valuable content on social media"
+      ],
+      "rationale": "Consistent network growth is essential for business development"
+    },
+    {
+      "expert": "Marketing Strategist",
+      "priority": 5,
+      "category": "social_media",
+      "title": "Set Up Social Media Tracking",
+      "description": "No social media data available. Consider integrating your accounts.",
+      "action_items": [
+        "Connect YouTube analytics",
+        "Set up X/Twitter tracking",
+        "Enable Instagram metrics"
+      ],
+      "rationale": "You can't improve what you don't measure"
+    },
+    {
+      "expert": "Content Strategist",
+      "priority": 4,
+      "category": "research",
+      "title": "Low Research Activity",
+      "description": "Only 0 items added to knowledge base this week.",
+      "action_items": [
+        "Dedicate 30 min daily to industry reading",
+        "Set up news alerts for key topics"
+      ],
+      "rationale": "Continuous learning is essential for thought leadership"
+    },
+    {
+      "expert": "Productivity Coach",
+      "priority": 4,
+      "category": "learning",
+      "title": "Enhance Memory System Usage",
+      "description": "Limited daily notes captured. More context = better AI assistance.",
+      "action_items": [
+        "Log key decisions and outcomes daily",
+        "Note what worked and what didn't",
+        "Capture insights from conversations"
+      ],
+      "rationale": "The system learns from what you share - feed it more"
+    }
+  ]
+}

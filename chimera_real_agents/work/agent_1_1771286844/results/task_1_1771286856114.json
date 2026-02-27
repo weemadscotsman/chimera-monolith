@@ -1,0 +1,15 @@
+{
+  "task_id": "task_1_1771286856114",
+  "success": true,
+  "result": {
+    "returncode": 0,
+    "stdout": "Hello from UI\n",
+    "stderr": ""
+  },
+  "error": null,
+  "execution_time": 0.012371301651000977,
+  "logs": [
+    "Executing: echo Hello from UI"
+  ],
+  "artifacts": []
+}

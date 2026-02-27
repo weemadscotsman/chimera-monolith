@@ -1,0 +1,10 @@
+{
+  "agent_id": "agent_5_1771287578",
+  "name": "AIReviewer",
+  "capabilities": [
+    "ai_review",
+    "ai_think"
+  ],
+  "status": "active",
+  "started_at": 1771287578.9364538
+}

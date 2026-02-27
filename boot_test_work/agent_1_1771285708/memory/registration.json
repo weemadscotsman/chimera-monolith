@@ -1,0 +1,10 @@
+{
+  "agent_id": "agent_1_1771285708",
+  "name": "TestAgent",
+  "capabilities": [
+    "echo",
+    "shell"
+  ],
+  "status": "active",
+  "started_at": 1771285708.6489496
+}

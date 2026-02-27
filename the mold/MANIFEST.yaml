@@ -1,0 +1,48 @@
+# MoldySpot Project Manifest
+# Complete file structure reference
+
+core_components:
+  gateway:
+    - main.py: "FastAPI server, WebSocket, chat endpoint"
+    - model_router.py: "Multi-provider LLM routing with fallbacks"
+    - orchestrator.py: "Agent-in-the-loop (stall detection, autonomy)"
+    - safety_layer.py: "Permission system, command filtering"
+    - tool_registry.py: "MCP-compatible tools (file, shell, etc)"
+    - session_manager.py: "Tree-based conversation branching"
+
+  console:
+    - main.py: "Textual TUI with real-time status"
+
+  memory:
+    - manager.py: "SQLite + Markdown persistence"
+    - soul.md: "Personality and user preferences"
+
+  windows_service:
+    - service.py: "24/7 Windows service runner"
+
+key_features:
+  agent_loop:
+    - heartbeat: "30s health checks"
+    - stall_detection: "5min threshold, auto-recovery"
+    - model_fallback: "Claude→Gemini→GPT4→OpenRouter→Ollama"
+
+  safety:
+    - sandbox: "Restricted file paths by default"
+    - full_access: "Can request any PC folder"
+    - command_filter: "Blocks dangerous operations"
+    - rate_limiting: "Prevents API hammering"
+
+  ui:
+    - realtime: "WebSocket updates to TUI"
+    - branching: "Create conversation branches"
+    - slash_commands: "/task, /branch, /access, etc"
+
+rate_limits:
+  anthropic: "50 RPM, 2000 RPD"
+  google: "15 RPM, 1500 RPD (free tier)"
+  openai: "500 RPM, 10000 RPD"
+  openrouter: "Varies by model"
+  ollama: "Unlimited (local)"
+
+security_level: "High - Explicit approval for destructive ops"
+autonomy_level: "Configurable - Auto-approve safe operations only"

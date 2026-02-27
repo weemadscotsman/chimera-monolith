@@ -1,0 +1,15 @@
+{
+  "task_id": "task_1_1771379224608",
+  "success": true,
+  "result": {
+    "returncode": 0,
+    "stdout": "WORKING\n",
+    "stderr": ""
+  },
+  "error": null,
+  "execution_time": 0.012734413146972656,
+  "logs": [
+    "Executing: echo WORKING"
+  ],
+  "artifacts": []
+}

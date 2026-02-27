@@ -1,0 +1,10 @@
+{
+  "agent_id": "agent_3_1771286070",
+  "name": "UtilityBot",
+  "capabilities": [
+    "echo",
+    "analyze"
+  ],
+  "status": "active",
+  "started_at": 1771286071.2146938
+}

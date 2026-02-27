@@ -1,0 +1,10 @@
+{
+  "agent_id": "agent_4_1771285534",
+  "name": "TestBot-Delta",
+  "capabilities": [
+    "echo",
+    "analyze"
+  ],
+  "status": "active",
+  "started_at": 1771285534.8241293
+}

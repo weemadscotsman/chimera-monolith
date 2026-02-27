@@ -1,0 +1,11 @@
+{
+  "agent_id": "agent_5_1771377640",
+  "name": "WarMachine-7",
+  "capabilities": [
+    "shell",
+    "analyze",
+    "ai_think"
+  ],
+  "status": "active",
+  "started_at": 1771377640.2990963
+}

@@ -1,0 +1,11 @@
+{
+  "agent_id": "agent_2_1771377452",
+  "name": "CodeWorker-1",
+  "capabilities": [
+    "code_review",
+    "read_file",
+    "write_file"
+  ],
+  "status": "active",
+  "started_at": 1771377452.9886465
+}

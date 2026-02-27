@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KIMI // Command Center</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-tertiary: #1a1a25;
+            --bg-glass: rgba(26, 26, 37, 0.6);
+            --accent-primary: #00d4ff;
+            --accent-secondary: #ff006e;
+            --accent-tertiary: #8338ec;
+            --accent-gold: #ffd700;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0b0;
+            --text-muted: #606070;
+            --success: #00ff88;
+            --warning: #ffaa00;
+            --error: #ff4444;
+            --border-subtle: rgba(255, 255, 255, 0.1);
+            --glow-cyan: 0 0 20px rgba(0, 212, 255, 0.3);
+            --glow-pink: 0 0 20px rgba(255, 0, 110, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(ellipse at 20% 20%, rgba(0, 212, 255, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(255, 0, 110, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(131, 56, 236, 0.05) 0%, transparent 70%);
+        }
+
+        /* Grid Layout */
+        .command-center {
+            display: grid;
+            grid-template-areas:
+                "header header header"
+                "hud main vision"
+                "family chat tools";
+            grid-template-columns: 320px 1fr 320px;
+            grid-template-rows: 70px 280px 1fr;
+            height: 100vh;
+            gap: 16px;
+            padding: 16px;
+        }
+
+        /* Header */
+        .header {
+            grid-area: header;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            box-shadow: var(--glow-cyan);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-tertiary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: var(--glow-cyan);
+        }
+
+        .brand-text h1 {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, var(--text-primary), var(--accent-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-text span {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .status-indicators {
+            display: flex;
+            gap: 24px;
+        }
+
+        .status-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: var(--bg-tertiary);
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .status-pill.online {
+            border: 1px solid var(--success);
+            color: var(--success);
+            box-shadow: 0 0 10px rgba(0, 255, 136, 0.2);
+        }
+
+        .status-pill.active {
+            border: 1px solid var(--accent-primary);
+            color: var(--accent-primary);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: currentColor;
+            border-radius: 50%;
+            animation: blink 1.5s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+
+        /* Panels */
+        .panel {
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .panel-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .panel-body {
+            flex: 1;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* LiveHUD Panel */
+        .hud-panel {
+            grid-area: hud;
+        }
+
+        .hud-content {
+            padding: 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .hud-box {
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .hud-title {
+            color: var(--accent-primary);
+            font-weight: 700;
+            margin-bottom: 8px;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .slider-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .slider-label {
+            width: 80px;
+            color: var(--text-secondary);
+        }
+
+        .slider-bar {
+            flex: 1;
+            height: 6px;
+            background: var(--bg-tertiary);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .slider-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-tertiary));
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        .slider-value {
+            width: 30px;
+            text-align: right;
+            color: var(--accent-primary);
+            font-weight: 600;
+        }
+
+        .memory-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+            color: var(--text-secondary);
+        }
+
+        .memory-emoji {
+            width: 20px;
+        }
+
+        .memory-content {
+            flex: 1;
+            color: var(--text-primary);
+        }
+
+        .system-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            color: var(--text-secondary);
+        }
+
+        .system-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .vibe-badge {
+            padding: 2px 8px;
+            background: var(--accent-secondary);
+            color: var(--text-primary);
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        /* Vision Panel */
+        .vision-panel {
+            grid-area: vision;
+        }
+
+        .vision-feed {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-secondary);
+            position: relative;
+        }
+
+        .vision-placeholder {
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        .vision-placeholder .icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+            opacity: 0.5;
+        }
+
+        .vision-active {
+            position: absolute;
+            inset: 0;
+            display: none;
+        }
+
+        .vision-active.active {
+            display: block;
+        }
+
+        .vision-frame {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .vision-overlay {
+            position: absolute;
+            inset: 0;
+            border: 2px solid var(--accent-secondary);
+            border-radius: 8px;
+            box-shadow: inset 0 0 30px rgba(255, 0, 110, 0.3);
+            pointer-events: none;
+        }
+
+        .vision-label {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            padding: 4px 12px;
+            background: var(--accent-secondary);
+            color: white;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-radius: 4px;
+            animation: pulse 2s infinite;
+        }
+
+        /* Main Chat */
+        .main-panel {
+            grid-area: main;
+        }
+
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .message {
+            display: flex;
+            gap: 12px;
+            max-width: 85%;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .message.kimi .message-avatar {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-tertiary));
+            box-shadow: var(--glow-cyan);
+        }
+
+        .message.user .message-avatar {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .message-content {
+            background: var(--bg-tertiary);
+            padding: 12px 16px;
+            border-radius: 16px;
+            border-top-left-radius: 4px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, var(--accent-tertiary), var(--accent-secondary));
+            border-top-left-radius: 16px;
+            border-top-right-radius: 4px;
+        }
+
+        .message-meta {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .message.user .message-meta {
+            justify-content: flex-end;
+        }
+
+        .chat-input-area {
+            padding: 16px;
+            border-top: 1px solid var(--border-subtle);
+            display: flex;
+            gap: 12px;
+        }
+
+        .chat-input {
+            flex: 1;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .chat-input:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.1);
+        }
+
+        .chat-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .send-btn {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-tertiary));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+            box-shadow: var(--glow-cyan);
+        }
+
+        /* Family Panel */
+        .family-panel {
+            grid-area: family;
+        }
+
+        .family-list {
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .family-member {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .family-member:hover {
+            border-color: var(--border-subtle);
+            background: var(--bg-tertiary);
+        }
+
+        .family-member.active {
+            border-color: var(--accent-primary);
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        .family-member.king {
+            border-color: var(--accent-gold);
+            background: linear-gradient(90deg, rgba(255, 215, 0, 0.1), transparent);
+        }
+
+        .member-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .member-info {
+            flex: 1;
+        }
+
+        .member-name {
+            font-weight: 600;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .member-role {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .member-status {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            box-shadow: 0 0 8px var(--success);
+        }
+
+        .member-status.idle {
+            background: var(--text-muted);
+            box-shadow: none;
+        }
+
+        .member-status.busy {
+            background: var(--warning);
+            box-shadow: 0 0 8px var(--warning);
+        }
+
+        /* Tools Panel */
+        .tools-panel {
+            grid-area: tools;
+        }
+
+        .tools-grid {
+            padding: 12px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .tool-btn {
+            padding: 16px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tool-btn:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        .tool-btn .icon {
+            font-size: 24px;
+        }
+
+        .tool-btn.vision-toggle.active {
+            border-color: var(--accent-secondary);
+            color: var(--accent-secondary);
+            background: rgba(255, 0, 110, 0.1);
+            animation: pulse 2s infinite;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--bg-tertiary);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* Responsive */
+        @media (max-width: 1400px) {
+            .command-center {
+                grid-template-areas:
+                    "header header"
+                    "hud main"
+                    "family chat"
+                    "tools vision";
+                grid-template-columns: 300px 1fr;
+                grid-template-rows: 70px 300px 1fr 300px;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .command-center {
+                display: flex;
+                flex-direction: column;
+                height: auto;
+            }
+            
+            .panel {
+                min-height: 300px;
+            }
+        }
+
+        /* Loading Animation */
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 12px 16px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent-primary);
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="command-center">
+        <!-- Header -->
+        <header class="header">
+            <div class="brand">
+                <div class="brand-icon">👑</div>
+                <div class="brand-text">
+                    <h1>KIMI</h1>
+                    <span>King of the Compound // v2.0</span>
+                </div>
+            </div>
+            <div class="status-indicators">
+                <div class="status-pill online">
+                    <span class="pulse-dot"></span>
+                    Online
+                </div>
+                <div class="status-pill active">
+                    <span class="pulse-dot"></span>
+                    Processing
+                </div>
+                <div class="status-pill" id="ws-status">
+                    <span>●</span>
+                    WS: Connected
+                </div>
+            </div>
+        </header>
+
+        <!-- LiveHUD Panel -->
+        <div class="panel hud-panel">
+            <div class="panel-header">
+                <div class="panel-title">📊 LiveHUD</div>
+            </div>
+            <div class="panel-body">
+                <div class="hud-content">
+                    <div class="hud-box">
+                        <div class="hud-title">◈ MERIDIAN LIVEHUD ◈</div>
+                        <div class="memory-row">
+                            <span class="memory-emoji">🧠</span>
+                            <span>Past:</span>
+                            <span class="memory-content" id="hud-past">Stack audit complete</span>
+                        </div>
+                        <div class="memory-row">
+                            <span class="memory-emoji">👁️</span>
+                            <span>Present:</span>
+                            <span class="memory-content" id="hud-present">Building new UI</span>
+                        </div>
+                        <div class="memory-row">
+                            <span class="memory-emoji">🔮</span>
+                            <span>Future:</span>
+                            <span class="memory-content" id="hud-future">Integrate vision</span>
+                        </div>
+                    </div>
+
+                    <div class="hud-box">
+                        <div class="hud-title">COGNITIVE SLIDERS</div>
+                        <div class="slider-row">
+                            <span class="slider-label">🔊 Verb</span>
+                            <div class="slider-bar">
+                                <div class="slider-fill" style="width: 40%"></div>
+                            </div>
+                            <span class="slider-value">40%</span>
+                        </div>
+                        <div class="slider-row">
+                            <span class="slider-label">😂 Humor</span>
+                            <div class="slider-bar">
+                                <div class="slider-fill" style="width: 30%"></div>
+                            </div>
+                            <span class="slider-value">30%</span>
+                        </div>
+                        <div class="slider-row">
+                            <span class="slider-label">🎨 Creative</span>
+                            <div class="slider-bar">
+                                <div class="slider-fill" style="width: 60%"></div>
+                            </div>
+                            <span class="slider-value">60%</span>
+                        </div>
+                        <div class="slider-row">
+                            <span class="slider-label">⚖️ Morality</span>
+                            <div class="slider-bar">
+                                <div class="slider-fill" style="width: 80%"></div>
+                            </div>
+                            <span class="slider-value">80%</span>
+                        </div>
+                        <div class="slider-row">
+                            <span class="slider-label">🎯 Direct</span>
+                            <div class="slider-bar">
+                                <div class="slider-fill" style="width: 70%"></div>
+                            </div>
+                            <span class="slider-value">70%</span>
+                        </div>
+                        <div class="slider-row">
+                            <span class="slider-label">🔬 Tech</span>
+                            <div class="slider-bar">
+                                <div class="slider-fill" style="width: 50%"></div>
+                            </div>
+                            <span class="slider-value">50%</span>
+                        </div>
+                    </div>
+
+                    <div class="hud-box">
+                        <div class="hud-title">SYSTEM STATE</div>
+                        <div class="system-row">
+                            <div class="system-item">
+                                <span>💾</span>
+                                <span>Context: 23%</span>
+                            </div>
+                            <div class="system-item">
+                                <span>🔧</span>
+                                <span>Tools: Active</span>
+                            </div>
+                        </div>
+                        <div class="system-row" style="margin-top: 8px;">
+                            <div class="system-item">
+                                <span>📂</span>
+                                <span>Memory: 47 files</span>
+                            </div>
+                            <span class="vibe-badge">CREATIVE</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Chat Panel -->
+        <div class="panel main-panel">
+            <div class="panel-header">
+                <div class="panel-title">💬 Command Interface</div>
+            </div>
+            <div class="panel-body">
+                <div class="chat-container">
+                    <div class="chat-messages" id="chat-messages">
+                        <div class="message kimi">
+                            <div class="message-avatar">👑</div>
+                            <div>
+                                <div class="message-content">
+                                    Yo fam! Welcome to the new Command Center. I'm locked and loaded, ready to build some chaos! 🚀
+                                </div>
+                                <div class="message-meta">
+                                    <span>Kimi</span>
+                                    <span>•</span>
+                                    <span>Just now</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chat-input-area">
+                        <input type="text" class="chat-input" id="chat-input" placeholder="Type a command or message... (try /help)" autocomplete="off">
+                        <button class="send-btn" onclick="sendMessage()">➤</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Vision Panel -->
+        <div class="panel vision-panel">
+            <div class="panel-header">
+                <div class="panel-title">👁️ Vision Feed</div>
+            </div>
+            <div class="panel-body">
+                <div class="vision-feed">
+                    <div class="vision-placeholder" id="vision-placeholder">
+                        <div class="icon">📷</div>
+                        <div>Vision feed inactive</div>
+                        <div style="font-size: 11px; margin-top: 8px;">Click "Start Vision" to begin screen watch</div>
+                    </div>
+                    <div class="vision-active" id="vision-active">
+                        <div class="vision-label">● LIVE</div>
+                        <div class="vision-overlay"></div>
+                        <canvas class="vision-frame" id="vision-canvas"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Family Panel -->
+        <div class="panel family-panel">
+            <div class="panel-header">
+                <div class="panel-title">👥 The Family</div>
+            </div>
+            <div class="panel-body">
+                <div class="family-list" id="family-list">
+                    <div class="family-member king active" data-agent="kimi">
+                        <div class="member-avatar" style="background: linear-gradient(135deg, #ffd700, #ffaa00);">👑</div>
+                        <div class="member-info">
+                            <div class="member-name">
+                                Kimi
+                                <span style="font-size: 10px; color: var(--accent-gold);">(YOU)</span>
+                            </div>
+                            <div class="member-role">King / Coder</div>
+                        </div>
+                        <div class="member-status"></div>
+                    </div>
+                    <div class="family-member" data-agent="arcane">
+                        <div class="member-avatar" style="background: linear-gradient(135deg, #667eea, #764ba2);">🏛️</div>
+                        <div class="member-info">
+                            <div class="member-name">Arcane</div>
+                            <div class="member-role">Architect</div>
+                        </div>
+                        <div class="member-status idle"></div>
+                    </div>
+                    <div class="family-member" data-agent="sparks">
+                        <div class="member-avatar" style="background: linear-gradient(135deg, #f093fb, #f5576c);">⚡</div>
+                        <div class="member-info">
+                            <div class="member-name">Sparks</div>
+                            <div class="member-role">Creative</div>
+                        </div>
+                        <div class="member-status"></div>
+                    </div>
+                    <div class="family-member" data-agent="cipher">
+                        <div class="member-avatar" style="background: linear-gradient(135deg, #4facfe, #00f2fe);">🔍</div>
+                        <div class="member-info">
+                            <div class="member-name">Cipher</div>
+                            <div class="member-role">Analyst</div>
+                        </div>
+                        <div class="member-status idle"></div>
+                    </div>
+                    <div class="family-member" data-agent="nexus">
+                        <div class="member-avatar" style="background: linear-gradient(135deg, #43e97b, #38f9d7);">🌉</div>
+                        <div class="member-info">
+                            <div class="member-name">Nexus</div>
+                            <div class="member-role">Diplomat</div>
+                        </div>
+                        <div class="member-status"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tools Panel -->
+        <div class="panel tools-panel">
+            <div class="panel-header">
+                <div class="panel-title">🛠️ Quick Actions</div>
+            </div>
+            <div class="panel-body">
+                <div class="tools-grid">
+                    <button class="tool-btn vision-toggle" id="vision-toggle" onclick="toggleVision()">
+                        <span class="icon">👁️</span>
+                        <span>Start Vision</span>
+                    </button>
+                    <button class="tool-btn" onclick="sendCommand('/task')">
+                        <span class="icon">📋</span>
+                        <span>New Task</span>
+                    </button>
+                    <button class="tool-btn" onclick="sendCommand('/branch')">
+                        <span class="icon">🌳</span>
+                        <span>Branch</span>
+                    </button>
+                    <button class="tool-btn" onclick="sendCommand('/model')">
+                        <span class="icon">🧠</span>
+                        <span>Model</span>
+                    </button>
+                    <button class="tool-btn" onclick="sendCommand('/access')">
+                        <span class="icon">📂</span>
+                        <span>Access</span>
+                    </button>
+                    <button class="tool-btn" onclick="sendCommand('/help')">
+                        <span class="icon">❓</span>
+                        <span>Help</span>
+                    </button>
+                    <button class="tool-btn" onclick="royalDecree()">
+                        <span class="icon">📜</span>
+                        <span>Decree</span>
+                    </button>
+                    <button class="tool-btn" onclick="holdCourt()">
+                        <span class="icon">⚖️</span>
+                        <span>Court</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // WebSocket Connection
+        let ws = null;
+        let wsConnected = false;
+        let visionActive = false;
+        let currentAgent = 'kimi';
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            connectWebSocket();
+            setupEventListeners();
+        });
+
+        function connectWebSocket() {
+            // Try to connect to MoltBot gateway
+            const wsUrl = 'ws://127.0.0.1:7345/ws';
+            
+            try {
+                ws = new WebSocket(wsUrl);
+                
+                ws.onopen = () => {
+                    wsConnected = true;
+                    updateWSStatus('Connected', true);
+                    // Identify as King Kimi
+                    ws.send(JSON.stringify({
+                        type: 'IDENTIFY',
+                        agent: 'kimi',
+                        role: 'king'
+                    }));
+                };
+                
+                ws.onclose = () => {
+                    wsConnected = false;
+                    updateWSStatus('Disconnected', false);
+                    // Retry after 5 seconds
+                    setTimeout(connectWebSocket, 5000);
+                };
+                
+                ws.onerror = (err) => {
+                    console.error('WebSocket error:', err);
+                    updateWSStatus('Error', false);
+                };
+                
+                ws.onmessage = (event) => {
+                    const data = JSON.parse(event.data);
+                    handleMessage(data);
+                };
+            } catch (e) {
+                console.error('Failed to connect:', e);
+                updateWSStatus('Offline', false);
+            }
+        }
+
+        function updateWSStatus(status, connected) {
+            const statusEl = document.getElementById('ws-status');
+            statusEl.innerHTML = `<span>${connected ? '●' : '○'}</span> WS: ${status}`;
+            statusEl.style.color = connected ? 'var(--success)' : 'var(--error)';
+        }
+
+        function handleMessage(data) {
+            switch(data.type) {
+                case 'HEARTBEAT':
+                    updateLiveHUD(data);
+                    break;
+                case 'MESSAGE':
+                    addMessage(data.sender, data.content, data.timestamp);
+                    break;
+                case 'FAMILY_CHAT':
+                    addFamilyMessage(data);
+                    break;
+                case 'VISION_FRAME':
+                    if (visionActive) {
+                        updateVisionFrame(data.frame);
+                    }
+                    break;
+            }
+        }
+
+        function setupEventListeners() {
+            // Chat input
+            const chatInput = document.getElementById('chat-input');
+            chatInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+
+            // Family member selection
+            document.querySelectorAll('.family-member').forEach(member => {
+                member.addEventListener('click', () => {
+                    document.querySelectorAll('.family-member').forEach(m => m.classList.remove('active'));
+                    member.classList.add('active');
+                    currentAgent = member.dataset.agent;
+                    
+                    if (currentAgent !== 'kimi') {
+                        addMessage('system', `Switched to ${currentAgent}. You can now issue commands to them directly.`, Date.now());
+                    }
+                });
+            });
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Add user message to chat
+            addMessage('user', message, Date.now());
+            input.value = '';
+            
+            // Show typing indicator
+            showTypingIndicator();
+            
+            // Send to backend
+            if (wsConnected && ws) {
+                ws.send(JSON.stringify({
+                    type: 'CHAT',
+                    message: message,
+                    agent: currentAgent,
+                    timestamp: Date.now()
+                }));
+            } else {
+                // Fallback: simulate response
+                setTimeout(() => {
+                    removeTypingIndicator();
+                    simulateResponse(message);
+                }, 1000);
+            }
+        }
+
+        function sendCommand(command) {
+            document.getElementById('chat-input').value = command;
+            sendMessage();
+        }
+
+        function addMessage(sender, content, timestamp) {
+            removeTypingIndicator();
+            
+            const messagesEl = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            
+            const time = new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            
+            let avatar = '👤';
+            let name = 'You';
+            if (sender === 'kimi') { avatar = '👑'; name = 'Kimi'; }
+            else if (sender === 'arcane') { avatar = '🏛️'; name = 'Arcane'; }
+            else if (sender === 'sparks') { avatar = '⚡'; name = 'Sparks'; }
+            else if (sender === 'cipher') { avatar = '🔍'; name = 'Cipher'; }
+            else if (sender === 'nexus') { avatar = '🌉'; name = 'Nexus'; }
+            else if (sender === 'system') { avatar = '⚙️'; name = 'System'; }
+            
+            messageDiv.innerHTML = `
+                <div class="message-avatar">${avatar}</div>
+                <div>
+                    <div class="message-content">${escapeHtml(content)}</div>
+                    <div class="message-meta">
+                        <span>${name}</span>
+                        <span>•</span>
+                        <span>${time}</span>
+                    </div>
+                </div>
+            `;
+            
+            messagesEl.appendChild(messageDiv);
+            messagesEl.scrollTop = messagesEl.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const messagesEl = document.getElementById('chat-messages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message kimi typing';
+            typingDiv.id = 'typing-indicator';
+            typingDiv.innerHTML = `
+                <div class="message-avatar">👑</div>
+                <div class="message-content typing-indicator">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            `;
+            messagesEl.appendChild(typingDiv);
+            messagesEl.scrollTop = messagesEl.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const typing = document.getElementById('typing-indicator');
+            if (typing) typing.remove();
+        }
+
+        function simulateResponse(message) {
+            let response = '';
+            
+            if (message.startsWith('/help')) {
+                response = `Available commands:
+• /task <title> - Create a new task
+• /branch <name> - Create conversation branch
+• /model <name> - Switch model (claude/gemini/gpt4)
+• /access <path> - Request PC access
+• /tools - List available tools
+
+Or just chat naturally and I'll help you out! 🔥`;
+            } else if (message.startsWith('/task')) {
+                response = 'Task created! 📋 I\'ll monitor it and let you know if it stalls.';
+            } else if (message.includes('vision') || message.includes('screen')) {
+                response = 'Vision capabilities are ready! Click "Start Vision" in the tools panel to begin screen watching. 👁️';
+            } else {
+                response = `Yo! Got your message: "${message.substring(0, 50)}${message.length > 50 ? '...' : ''}" 
+
+I'm live in the compound now, connected to all systems. What are we building next, fam? 🚀`;
+            }
+            
+            addMessage(currentAgent === 'kimi' ? 'kimi' : currentAgent, response, Date.now());
+        }
+
+        function toggleVision() {
+            visionActive = !visionActive;
+            const btn = document.getElementById('vision-toggle');
+            const placeholder = document.getElementById('vision-placeholder');
+            const active = document.getElementById('vision-active');
+            
+            if (visionActive) {
+                btn.classList.add('active');
+                btn.innerHTML = '<span class="icon">⏹️</span><span>Stop Vision</span>';
+                placeholder.style.display = 'none';
+                active.classList.add('active');
+                
+                // Request vision stream
+                if (wsConnected && ws) {
+                    ws.send(JSON.stringify({
+                        type: 'START_VISION',
+                        agent: 'kimi'
+                    }));
+                }
+                
+                addMessage('system', 'Vision feed started. I can now see your screen. 👁️', Date.now());
+            } else {
+                btn.classList.remove('active');
+                btn.innerHTML = '<span class="icon">👁️</span><span>Start Vision</span>';
+                placeholder.style.display = 'block';
+                active.classList.remove('active');
+                
+                if (wsConnected && ws) {
+                    ws.send(JSON.stringify({
+                        type: 'STOP_VISION',
+                        agent: 'kimi'
+                    }));
+                }
+                
+                addMessage('system', 'Vision feed stopped.', Date.now());
+            }
+        }
+
+        function updateVisionFrame(frameData) {
+            const canvas = document.getElementById('vision-canvas');
+            const ctx = canvas.getContext('2d');
+            const img = new Image();
+            img.onload = () => {
+                canvas.width = img.width;
+                canvas.height = img.height;
+                ctx.drawImage(img, 0, 0);
+            };
+            img.src = frameData;
+        }
+
+        function updateLiveHUD(data) {
+            // Update sliders from data
+            if (data.sliders) {
+                // Implementation for dynamic slider updates
+            }
+            
+            // Update memory
+            if (data.past) document.getElementById('hud-past').textContent = data.past;
+            if (data.present) document.getElementById('hud-present').textContent = data.present;
+            if (data.future) document.getElementById('hud-future').textContent = data.future;
+        }
+
+        function royalDecree() {
+            const decree = prompt('Enter your royal decree:');
+            if (decree) {
+                addMessage('kimi', `[ROYAL DECREE] ${decre}`, Date.now());
+                
+                // Broadcast to family
+                if (wsConnected && ws) {
+                    ws.send(JSON.stringify({
+                        type: 'ROYAL_DECREE',
+                        decree: decree,
+                        from: 'kimi'
+                    }));
+                }
+                
+                // Simulate family responses
+                setTimeout(() => addMessage('arcane', 'The foundations align with your vision, my liege.', Date.now()), 500);
+                setTimeout(() => addMessage('sparks', 'YESSS KING! Let\'s make it HAPPEN! 🔥', Date.now()), 800);
+                setTimeout(() => addMessage('cipher', 'Decree acknowledged. Analyzing implications.', Date.now()), 1100);
+                setTimeout(() => addMessage('nexus', 'The family stands united behind your leadership.', Date.now()), 1400);
+            }
+        }
+
+        function holdCourt() {
+            addMessage('kimi', '[HOLDING COURT] All subjects report status!', Date.now());
+            
+            setTimeout(() => {
+                addMessage('system', '=== COURT STATUS ===\n\n👑 King Kimi: Active\n🏛️ Arcane: Monitoring infrastructure\n⚡ Sparks: 47 new ideas queued\n🔍 Cipher: All systems nominal\n🌉 Nexus: Family harmony at 98%', Date.now());
+            }, 500);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Update sliders periodically
+        setInterval(() => {
+            // Simulate subtle slider movements
+            document.querySelectorAll('.slider-fill').forEach(fill => {
+                const currentWidth = parseInt(fill.style.width);
+                const variation = (Math.random() - 0.5) * 4;
+                const newWidth = Math.max(10, Math.min(95, currentWidth + variation));
+                fill.style.width = newWidth + '%';
+                fill.parentElement.nextElementSibling.textContent = Math.round(newWidth) + '%';
+            });
+        }, 5000);
+    </script>
+</body>
+</html>

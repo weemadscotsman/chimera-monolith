@@ -1,0 +1,12 @@
+{
+  "task_id": "task_1_1771377946806",
+  "success": true,
+  "result": {
+    "echo": "HEY",
+    "agent": "agent_3_1771377582"
+  },
+  "error": null,
+  "execution_time": 0.0,
+  "logs": [],
+  "artifacts": []
+}

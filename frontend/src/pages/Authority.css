@@ -1,0 +1,398 @@
+/* ============================================
+   AUTHORITY LAYER - Manager Interface
+   ============================================ */
+
+.authority {
+  min-height: 100vh;
+  background: var(--bg-primary);
+}
+
+/* Header */
+.auth-header {
+  text-align: center;
+  padding: 2rem;
+  border-bottom: 2px solid var(--border);
+  background: linear-gradient(180deg, rgba(255,0,85,0.1) 0%, transparent 100%);
+}
+
+.auth-header h1 {
+  font-size: 2.5rem;
+  color: var(--accent);
+  margin: 0;
+  letter-spacing: 0.3em;
+}
+
+.warning-banner {
+  margin-top: 1rem;
+  padding: 0.75rem 1.5rem;
+  background: var(--accent);
+  color: white;
+  font-weight: 700;
+  display: inline-block;
+}
+
+/* Tabs */
+.auth-tabs {
+  display: flex;
+  border-bottom: 2px solid var(--border);
+  background: var(--bg-secondary);
+}
+
+.auth-tabs button {
+  flex: 1;
+  padding: 1rem;
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.auth-tabs button:hover {
+  color: var(--text-primary);
+  background: var(--bg-tertiary);
+}
+
+.auth-tabs button.active {
+  color: var(--text-primary);
+  border-bottom-color: var(--text-primary);
+}
+
+.auth-tabs button.danger {
+  color: var(--accent);
+}
+
+.auth-tabs button.danger.active {
+  border-bottom-color: var(--accent);
+  background: rgba(255, 0, 85, 0.1);
+}
+
+/* Content */
+.auth-content {
+  padding: 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* Pending Panel */
+.pending-panel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+}
+
+@media (max-width: 1024px) {
+  .pending-panel {
+    grid-template-columns: 1fr;
+  }
+}
+
+.submission-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.submission-card {
+  background: var(--bg-secondary);
+  border: 2px solid var(--border);
+  padding: 1.5rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.submission-card:hover {
+  border-color: var(--text-muted);
+}
+
+.submission-card.selected {
+  border-color: var(--text-primary);
+  background: var(--bg-tertiary);
+}
+
+.sub-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.sub-header h3 {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.reward {
+  background: var(--accent);
+  color: white;
+  padding: 0.25rem 0.75rem;
+  font-weight: 700;
+}
+
+.sub-desc {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  margin: 0 0 1rem;
+}
+
+.sub-meta {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.retry-warning {
+  color: var(--warning);
+  font-weight: 600;
+}
+
+.escalation-warning {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.sub-time {
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+}
+
+/* Review Panel */
+.review-panel {
+  background: var(--bg-secondary);
+  border: 2px solid var(--text-primary);
+  padding: 2rem;
+  position: sticky;
+  top: 2rem;
+}
+
+.review-panel h2 {
+  margin: 0 0 1.5rem;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.5rem;
+}
+
+.work-preview {
+  margin-bottom: 1.5rem;
+}
+
+.work-preview label {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+}
+
+.work-preview a {
+  color: var(--text-primary);
+  word-break: break-all;
+}
+
+.risk-indicators {
+  background: var(--bg-tertiary);
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.risk-indicators h4 {
+  margin: 0 0 0.5rem;
+  color: var(--text-muted);
+}
+
+.risk-indicators ul {
+  margin: 0;
+  padding-left: 1.5rem;
+}
+
+.risk-indicators li {
+  margin-bottom: 0.25rem;
+}
+
+.risk-indicators li.warning {
+  color: var(--warning);
+}
+
+.risk-indicators li.ok {
+  color: var(--text-secondary);
+}
+
+.decision-reason {
+  margin-bottom: 1.5rem;
+}
+
+.decision-reason label {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+}
+
+.decision-reason textarea {
+  width: 100%;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  padding: 0.75rem;
+  font-family: inherit;
+}
+
+.decision-buttons {
+  display: flex;
+  gap: 1rem;
+}
+
+.decision-buttons .btn {
+  flex: 1;
+  padding: 1rem;
+  font-size: 1rem;
+}
+
+.decision-buttons .reject {
+  background: transparent;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.decision-buttons .approve {
+  background: var(--text-primary);
+  border-color: var(--text-primary);
+  color: var(--bg-primary);
+}
+
+/* Logs Panel */
+.logs-panel {
+  overflow-x: auto;
+}
+
+.log-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.log-table th {
+  text-align: left;
+  padding: 1rem;
+  background: var(--bg-secondary);
+  border-bottom: 2px solid var(--border);
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.log-table td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.log-table tr:hover {
+  background: var(--bg-secondary);
+}
+
+.log-table .decision.approved {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.log-table .decision.rejected {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.log-table .decision.pending {
+  color: var(--warning);
+}
+
+.log-table .reason {
+  max-width: 300px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Danger Panel */
+.danger-panel {
+  display: flex;
+  justify-content: center;
+  padding-top: 2rem;
+}
+
+.kill-switch-card {
+  max-width: 600px;
+  background: var(--bg-secondary);
+  border: 3px solid var(--accent);
+  padding: 3rem;
+  text-align: center;
+}
+
+.kill-switch-card h2 {
+  color: var(--accent);
+  margin: 0 0 2rem;
+  font-size: 2rem;
+}
+
+.warning-box {
+  background: rgba(255, 0, 85, 0.1);
+  border: 1px solid var(--accent);
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  text-align: left;
+}
+
+.warning-box ul {
+  margin: 0.5rem 0;
+}
+
+.warning-box li {
+  margin-bottom: 0.25rem;
+  color: var(--text-secondary);
+}
+
+.confirm-input {
+  margin-bottom: 2rem;
+}
+
+.confirm-input label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: var(--text-muted);
+}
+
+.confirm-input input {
+  width: 100%;
+  padding: 1rem;
+  background: var(--bg-tertiary);
+  border: 2px solid var(--accent);
+  color: var(--accent);
+  font-size: 1.5rem;
+  text-align: center;
+  font-family: inherit;
+}
+
+.kill-btn {
+  width: 100%;
+  padding: 1.5rem;
+  font-size: 1.25rem;
+  background: var(--accent);
+  color: white;
+  border: none;
+}
+
+.kill-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Empty State */
+.empty {
+  text-align: center;
+  padding: 4rem;
+  color: var(--text-muted);
+}

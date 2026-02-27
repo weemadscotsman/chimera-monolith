@@ -1,0 +1,10 @@
+{
+  "agent_id": "agent_2_1771285785",
+  "name": "CodeReviewer",
+  "capabilities": [
+    "code_review",
+    "read_file"
+  ],
+  "status": "active",
+  "started_at": 1771285786.1596396
+}

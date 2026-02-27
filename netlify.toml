@@ -1,0 +1,22 @@
+# Netlify deployment for frontend only
+# Backend needs separate deployment (Railway/Render/Heroku)
+
+[build]
+  base = "frontend"
+  publish = "dist"
+  command = "npm run build"
+
+[build.environment]
+  NODE_VERSION = "20"
+  VITE_WS_URL = "wss://your-backend-url.com/ws"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[context.production.environment]
+  VITE_WS_URL = "wss://moldyspot-api.yourdomain.com/ws"
+
+[context.deploy-preview.environment]
+  VITE_WS_URL = "wss://staging-api.yourdomain.com/ws"

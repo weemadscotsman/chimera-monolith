@@ -1,0 +1,10 @@
+{
+  "agent_id": "agent_1_1771377452",
+  "name": "ShellWorker-1",
+  "capabilities": [
+    "shell",
+    "analyze"
+  ],
+  "status": "active",
+  "started_at": 1771377452.9270663
+}

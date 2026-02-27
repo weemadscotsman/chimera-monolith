@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chimera Globe - Agent Journeys</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #0a0a12;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            overflow: hidden;
+            color: #e0e0e0;
+        }
+        
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+        
+        #controls {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(15, 20, 35, 0.9);
+            border: 1px solid rgba(100, 200, 255, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            width: 280px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            z-index: 100;
+        }
+        
+        #controls h2 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #6dd5fa;
+            border-bottom: 1px solid rgba(100, 200, 255, 0.2);
+            padding-bottom: 10px;
+        }
+        
+        .control-group {
+            margin-bottom: 15px;
+        }
+        
+        .control-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            color: #a0c4e8;
+        }
+        
+        .control-group input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(100, 200, 255, 0.15);
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        .control-group input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6dd5fa, #2980b9);
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(109, 213, 250, 0.5);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 10px 15px;
+            margin-bottom: 8px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #1e5799, #2980b9);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #2980b9, #6dd5fa);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(109, 213, 250, 0.4);
+        }
+        
+        .btn-secondary {
+            background: rgba(100, 200, 255, 0.1);
+            color: #6dd5fa;
+            border: 1px solid rgba(100, 200, 255, 0.3);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(100, 200, 255, 0.2);
+        }
+        
+        .btn-secondary.active {
+            background: rgba(109, 213, 250, 0.3);
+            border-color: #6dd5fa;
+        }
+        
+        .mode-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .mode-buttons .btn {
+            flex: 1;
+            min-width: 70px;
+            padding: 8px 10px;
+            font-size: 12px;
+        }
+        
+        #agent-panel {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(15, 20, 35, 0.9);
+            border: 1px solid rgba(255, 180, 100, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            width: 300px;
+            max-height: 80vh;
+            overflow-y: auto;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            z-index: 100;
+        }
+        
+        #agent-panel h2 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #ffb464;
+            border-bottom: 1px solid rgba(255, 180, 100, 0.2);
+            padding-bottom: 10px;
+        }
+        
+        .agent-info {
+            background: rgba(255, 180, 100, 0.1);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            font-size: 13px;
+            border-left: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .agent-info:hover {
+            background: rgba(255, 180, 100, 0.15);
+        }
+        
+        .agent-info.traveling {
+            border-left-color: #fbbf24;
+        }
+        
+        .agent-info.completed {
+            border-left-color: #60a5fa;
+        }
+        
+        .agent-info .status {
+            color: #4ade80;
+            font-weight: 500;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .agent-info .status.traveling {
+            color: #fbbf24;
+        }
+        
+        .agent-info .status.completed {
+            color: #60a5fa;
+        }
+        
+        .agent-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        
+        .agent-name {
+            font-weight: 600;
+            color: #fff;
+        }
+        
+        .agent-task {
+            font-size: 11px;
+            color: #a0c4e8;
+            margin-top: 4px;
+        }
+        
+        .agent-progress {
+            margin-top: 8px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        
+        .agent-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #6dd5fa, #2980b9);
+            transition: width 0.3s ease;
+        }
+        
+        #stats {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(15, 20, 35, 0.8);
+            border-radius: 8px;
+            padding: 12px 18px;
+            font-size: 12px;
+            color: #a0c4e8;
+        }
+        
+        .value-display {
+            float: right;
+            color: #6dd5fa;
+            font-weight: 500;
+        }
+        
+        .connection-status {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .connection-status.connected {
+            background: rgba(74, 222, 128, 0.2);
+            color: #4ade80;
+            border: 1px solid rgba(74, 222, 128, 0.3);
+        }
+        
+        .connection-status.disconnected {
+            background: rgba(248, 113, 113, 0.2);
+            color: #f87171;
+            border: 1px solid rgba(248, 113, 113, 0.3);
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    <div id="canvas-container"></div>
+    
+    <div id="controls">
+        <h2>Planet Controls</h2>
+        
+        <div class="control-group">
+            <label>Terrain Roughness <span class="value-display" id="roughness-val">1.0</span></label>
+            <input type="range" id="roughness" min="0.2" max="3" step="0.1" value="1.0">
+        </div>
+        
+        <div class="control-group">
+            <label>Sea Level <span class="value-display" id="seaLevel-val">0.5</span></label>
+            <input type="range" id="seaLevel" min="0" max="1" step="0.05" value="0.5">
+        </div>
+        
+        <div class="control-group">
+            <label>Rotation Speed <span class="value-display" id="rotationSpeed-val">0.5</span></label>
+            <input type="range" id="rotationSpeed" min="0" max="2" step="0.1" value="0.5">
+        </div>
+        
+        <div class="control-group">
+            <label>Day/Night Cycle <span class="value-display" id="dayNight-val">1.0</span></label>
+            <input type="range" id="dayNight" min="0" max="3" step="0.1" value="1.0">
+        </div>
+        
+        <button class="btn btn-primary" id="regenerate">Regenerate Planet</button>
+        
+        <div class="control-group">
+            <label>Shading Mode</label>
+            <div class="mode-buttons">
+                <button class="btn btn-secondary active" data-mode="height">Height</button>
+                <button class="btn btn-secondary" data-mode="temp">Temp</button>
+                <button class="btn btn-secondary" data-mode="humidity">Humid</button>
+            </div>
+        </div>
+        
+        <button class="btn btn-primary" id="reset-agents">Reset All Agents</button>
+    </div>
+    
+    <div id="agent-panel">
+        <h2>Agent Journeys</h2>
+        <div id="agent-list"></div>
+        <div class="agent-info" style="margin-top: 15px;">
+            <div style="display: flex; justify-content: space-between;">
+                <span>Active: <strong id="active-count">0</strong></span>
+                <span>Completed: <strong id="completed-count">0</strong></span>
+            </div>
+        </div>
+    </div>
+    
+    <div id="stats">
+        <div>FPS: <span id="fps">60</span></div>
+    </div>
+    
+    <div id="connection-status" class="connection-status disconnected">
+        <span class="status-dot"></span>
+        <span id="connection-text">Connecting...</span>
+    </div>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+    
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        
+        // ============== CONFIGURATION ==============
+        const WS_URL = `ws://${window.location.host}/ws`;
+        const AGENT_COUNT = 8;
+        
+        // ============== NOISE IMPLEMENTATION ==============
+        class PerlinNoise {
+            constructor(seed = Math.random() * 10000) {
+                this.perm = new Uint8Array(512);
+                this.grad3 = [
+                    [1,1,0],[-1,1,0],[1,-1,0],[-1,-1,0],
+                    [1,0,1],[-1,0,1],[1,0,-1],[-1,0,-1],
+                    [0,1,1],[0,-1,1],[0,1,-1],[0,-1,-1]
+                ];
+                
+                const p = new Uint8Array(256);
+                for (let i = 0; i < 256; i++) p[i] = i;
+                
+                let n = 256;
+                while (n > 1) {
+                    const k = Math.floor(seed * n);
+                    seed = (seed * 16807) % 2147483647;
+                    const i = Math.floor(seed % n);
+                    [p[n-1], p[i]] = [p[i], p[n-1]];
+                    n--;
+                }
+                
+                for (let i = 0; i < 512; i++) {
+                    this.perm[i] = p[i & 255];
+                }
+            }
+            
+            dot3(g, x, y, z) {
+                return g[0]*x + g[1]*y + g[2]*z;
+            }
+            
+            noise3D(x, y, z) {
+                const F3 = 1/3;
+                const G3 = 1/6;
+                
+                const s = (x + y + z) * F3;
+                const i = Math.floor(x + s);
+                const j = Math.floor(y + s);
+                const k = Math.floor(z + s);
+                
+                const t = (i + j + k) * G3;
+                const X0 = i - t;
+                const Y0 = j - t;
+                const Z0 = k - t;
+                
+                const x0 = x - X0;
+                const y0 = y - Y0;
+                const z0 = z - Z0;
+                
+                let i1, j1, k1, i2, j2, k2;
+                
+                if (x0 >= y0) {
+                    if (y0 >= z0) { i1=1; j1=0; k1=0; i2=1; j2=1; k2=0; }
+                    else if (x0 >= z0) { i1=1; j1=0; k1=0; i2=1; j2=0; k2=1; }
+                    else { i1=0; j1=0; k1=1; i2=1; j2=0; k2=1; }
+                } else {
+                    if (y0 < z0) { i1=0; j1=0; k1=1; i2=0; j2=1; k2=1; }
+                    else if (x0 < z0) { i1=0; j1=1; k1=0; i2=0; j2=1; k2=1; }
+                    else { i1=0; j1=1; k1=0; i2=1; j2=1; k2=0; }
+                }
+                
+                const x1 = x0 - i1 + G3;
+                const y1 = y0 - j1 + G3;
+                const z1 = z0 - k1 + G3;
+                const x2 = x0 - i2 + 2*G3;
+                const y2 = y0 - j2 + 2*G3;
+                const z2 = z0 - k2 + 2*G3;
+                const x3 = x0 - 1 + 3*G3;
+                const y3 = y0 - 1 + 3*G3;
+                const z3 = z0 - 1 + 3*G3;
+                
+                const ii = i & 255;
+                const jj = j & 255;
+                const kk = k & 255;
+                
+                let n0 = 0, n1 = 0, n2 = 0, n3 = 0;
+                
+                let t0 = 0.6 - x0*x0 - y0*y0 - z0*z0;
+                if (t0 > 0) {
+                    const gi0 = this.perm[ii + this.perm[jj + this.perm[kk]]] % 12;
+                    t0 *= t0;
+                    n0 = t0 * t0 * this.dot3(this.grad3[gi0], x0, y0, z0);
+                }
+                
+                let t1 = 0.6 - x1*x1 - y1*y1 - z1*z1;
+                if (t1 > 0) {
+                    const gi1 = this.perm[ii + i1 + this.perm[jj + j1 + this.perm[kk + k1]]] % 12;
+                    t1 *= t1;
+                    n1 = t1 * t1 * this.dot3(this.grad3[gi1], x1, y1, z1);
+                }
+                
+                let t2 = 0.6 - x2*x2 - y2*y2 - z2*z2;
+                if (t2 > 0) {
+                    const gi2 = this.perm[ii + i2 + this.perm[jj + j2 + this.perm[kk + k2]]] % 12;
+                    t2 *= t2;
+                    n2 = t2 * t2 * this.dot3(this.grad3[gi2], x2, y2, z2);
+                }
+                
+                let t3 = 0.6 - x3*x3 - y3*y3 - z3*z3;
+                if (t3 > 0) {
+                    const gi3 = this.perm[ii + 1 + this.perm[jj + 1 + this.perm[kk + 1]]] % 12;
+                    t3 *= t3;
+                    n3 = t3 * t3 * this.dot3(this.grad3[gi3], x3, y3, z3);
+                }
+                
+                return 32 * (n0 + n1 + n2 + n3);
+            }
+            
+            fbm(x, y, z, octaves = 6, lacunarity = 2, persistence = 0.5) {
+                let value = 0;
+                let amplitude = 1;
+                let frequency = 1;
+                let maxValue = 0;
+                
+                for (let i = 0; i < octaves; i++) {
+                    value += amplitude * this.noise3D(x * frequency, y * frequency, z * frequency);
+                    maxValue += amplitude;
+                    amplitude *= persistence;
+                    frequency *= lacunarity;
+                }
+                
+                return value / maxValue;
+            }
+        }
+        
+        // ============== WEBSOCKET MANAGER ==============
+        class WebSocketManager {
+            constructor() {
+                this.ws = null;
+                this.reconnectInterval = 3000;
+                this.isConnected = false;
+                this.agents = new Map();
+            }
+            
+            connect() {
+                this.ws = new WebSocket(WS_URL);
+                
+                this.ws.onopen = () => {
+                    console.log('[WS] Connected');
+                    this.isConnected = true;
+                    updateConnectionStatus(true);
+                    
+                    // Send ping to keep alive
+                    setInterval(() => {
+                        if (this.isConnected) {
+                            this.send({type: 'PING'});
+                        }
+                    }, 30000);
+                };
+                
+                this.ws.onmessage = (event) => {
+                    const msg = JSON.parse(event.data);
+                    this.handleMessage(msg);
+                };
+                
+                this.ws.onclose = () => {
+                    console.log('[WS] Disconnected');
+                    this.isConnected = false;
+                    updateConnectionStatus(false);
+                    setTimeout(() => this.connect(), this.reconnectInterval);
+                };
+                
+                this.ws.onerror = (error) => {
+                    console.error('[WS] Error:', error);
+                };
+            }
+            
+            send(data) {
+                if (this.isConnected && this.ws) {
+                    this.ws.send(JSON.stringify(data));
+                }
+            }
+            
+            handleMessage(msg) {
+                switch(msg.type) {
+                    case 'INIT':
+                        // Initialize agents from server
+                        if (msg.agents) {
+                            msg.agents.forEach(agentData => {
+                                this.agents.set(agentData.id, agentData);
+                                createOrUpdateAgent(agentData);
+                            });
+                        }
+                        break;
+                        
+                    case 'AGENT_JOURNEY_STARTED':
+                        if (msg.agent) {
+                            this.agents.set(msg.agent.id, msg.agent);
+                            createOrUpdateAgent(msg.agent);
+                        }
+                        break;
+                        
+                    case 'AGENT_JOURNEY_COMPLETED':
+                        const completedAgent = this.agents.get(msg.agent_id);
+                        if (completedAgent) {
+                            completedAgent.state = 'completed';
+                            updateAgentVisuals(completedAgent);
+                        }
+                        break;
+                        
+                    case 'AGENT_POSITIONS':
+                        // Update agent positions
+                        if (msg.positions) {
+                            Object.entries(msg.positions).forEach(([id, data]) => {
+                                const agent = this.agents.get(id);
+                                if (agent) {
+                                    agent.current_step = data.step;
+                                    agent.progress = data.progress;
+                                    agent.state = data.state;
+                                    updateAgentPosition(id, data.position);
+                                }
+                            });
+                        }
+                        break;
+                        
+                    case 'AGENT_RESET':
+                        const resetAgent = this.agents.get(msg.agent_id);
+                        if (resetAgent) {
+                            resetAgent.state = 'waiting';
+                            resetAgent.current_step = 0;
+                            resetAgent.progress = 0;
+                            resetAgent.path = [];
+                            updateAgentVisuals(resetAgent);
+                        }
+                        break;
+                }
+                
+                updateAgentUI();
+            }
+        }
+        
+        // ============== MAIN APPLICATION ==============
+        let scene, camera, renderer, controls;
+        let planet, atmosphere, sunLight, ambientLight;
+        let visualAgents = new Map();
+        let bridges = [];
+        let noise = new PerlinNoise();
+        let wsManager = new WebSocketManager();
+        
+        const settings = {
+            roughness: 1.0,
+            seaLevel: 0.5,
+            rotationSpeed: 0.5,
+            dayNightSpeed: 1.0,
+            shadingMode: 'height'
+        };
+        
+        const planetRadius = 5;
+        let planetRotation = 0;
+        let sunAngle = 0;
+        
+        function init() {
+            // Scene
+            scene = new THREE.Scene();
+            
+            // Camera
+            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.set(0, 5, 12);
+            
+            // Renderer
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            document.getElementById('canvas-container').appendChild(renderer.domElement);
+            
+            // Controls
+            controls = new OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.minDistance = 7;
+            controls.maxDistance = 30;
+            
+            // Lighting
+            ambientLight = new THREE.AmbientLight(0x404050, 0.4);
+            scene.add(ambientLight);
+            
+            sunLight = new THREE.DirectionalLight(0xfff5e0, 1.5);
+            sunLight.position.set(10, 5, 10);
+            scene.add(sunLight);
+            
+            // Create stars
+            createStars();
+            
+            // Create planet
+            createPlanet();
+            
+            // Create atmosphere
+            createAtmosphere();
+            
+            // Setup controls
+            setupControls();
+            
+            // Connect WebSocket
+            wsManager.connect();
+            
+            // Start animation
+            animate();
+            
+            // Handle resize
+            window.addEventListener('resize', onResize);
+        }
+        
+        function createStars() {
+            const starsGeometry = new THREE.BufferGeometry();
+            const starCount = 3000;
+            const positions = new Float32Array(starCount * 3);
+            const colors = new Float32Array(starCount * 3);
+            const sizes = new Float32Array(starCount);
+            
+            for (let i = 0; i < starCount; i++) {
+                const radius = 50 + Math.random() * 100;
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.acos(2 * Math.random() - 1);
+                
+                positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+                positions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
+                positions[i * 3 + 2] = radius * Math.cos(phi);
+                
+                const brightness = 0.5 + Math.random() * 0.5;
+                colors[i * 3] = brightness;
+                colors[i * 3 + 1] = brightness;
+                colors[i * 3 + 2] = brightness + Math.random() * 0.3;
+                
+                sizes[i] = 0.5 + Math.random() * 1.5;
+            }
+            
+            starsGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            starsGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+            starsGeometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+            
+            const starsMaterial = new THREE.ShaderMaterial({
+                uniforms: { uTime: { value: 0 } },
+                vertexShader: `
+                    attribute float size;
+                    attribute vec3 color;
+                    varying vec3 vColor;
+                    uniform float uTime;
+                    void main() {
+                        vColor = color;
+                        vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+                        float twinkle = 0.8 + 0.2 * sin(uTime * 2.0 + position.x * 10.0);
+                        gl_PointSize = size * twinkle * (200.0 / -mvPosition.z);
+                        gl_Position = projectionMatrix * mvPosition;
+                    }
+                `,
+                fragmentShader: `
+                    varying vec3 vColor;
+                    void main() {
+                        float d = length(gl_PointCoord - vec2(0.5));
+                        if (d > 0.5) discard;
+                        float alpha = 1.0 - smoothstep(0.0, 0.5, d);
+                        gl_FragColor = vec4(vColor, alpha);
+                    }
+                `,
+                transparent: true,
+                blending: THREE.AdditiveBlending
+            });
+            
+            const stars = new THREE.Points(starsGeometry, starsMaterial);
+            stars.userData.material = starsMaterial;
+            scene.add(stars);
+        }
+        
+        function createPlanet() {
+            if (planet) {
+                scene.remove(planet);
+                planet.geometry.dispose();
+                planet.material.dispose();
+            }
+            
+            const segments = 128;
+            const geometry = new THREE.IcosahedronGeometry(planetRadius, 6);
+            
+            const positions = geometry.attributes.position;
+            const colors = new Float32Array(positions.count * 3);
+            const heightData = new Float32Array(positions.count);
+            
+            const colorAttr = new THREE.BufferAttribute(colors, 3);
+            geometry.setAttribute('color', colorAttr);
+            
+            for (let i = 0; i < positions.count; i++) {
+                const x = positions.getX(i);
+                const y = positions.getY(i);
+                const z = positions.getZ(i);
+                
+                const len = Math.sqrt(x*x + y*y + z*z);
+                const nx = x / len;
+                const ny = y / len;
+                const nz = z / len;
+                
+                let height = noise.fbm(nx * 2, ny * 2, nz * 2, 6, 2, 0.5);
+                height = (height + 1) / 2;
+                heightData[i] = height;
+                
+                const displacement = (height - 0.5) * 0.5 * settings.roughness;
+                const newRadius = planetRadius + displacement;
+                
+                positions.setXYZ(i, nx * newRadius, ny * newRadius, nz * newRadius);
+            }
+            
+            geometry.computeVertexNormals();
+            geometry.userData.heightData = heightData;
+            
+            const material = new THREE.ShaderMaterial({
+                uniforms: {
+                    uSunDirection: { value: new THREE.Vector3(1, 0.5, 1).normalize() },
+                    uSeaLevel: { value: settings.seaLevel },
+                    uShadingMode: { value: 0 },
+                    uTime: { value: 0 }
+                },
+                vertexShader: `
+                    varying vec3 vNormal;
+                    varying vec3 vPosition;
+                    varying vec3 vWorldPosition;
+                    varying float vHeight;
+                    void main() {
+                        vNormal = normalize(normalMatrix * normal);
+                        vPosition = position;
+                        vWorldPosition = (modelMatrix * vec4(position, 1.0)).xyz;
+                        float len = length(position);
+                        vHeight = (len - 4.5) / 1.0;
+                        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+                    }
+                `,
+                fragmentShader: `
+                    uniform vec3 uSunDirection;
+                    uniform float uSeaLevel;
+                    uniform int uShadingMode;
+                    varying vec3 vNormal;
+                    varying vec3 vPosition;
+                    varying vec3 vWorldPosition;
+                    varying float vHeight;
+                    
+                    vec3 getHeightColor(float h, float seaLevel) {
+                        vec3 deepWater = vec3(0.05, 0.15, 0.35);
+                        vec3 shallowWater = vec3(0.1, 0.3, 0.5);
+                        vec3 beach = vec3(0.76, 0.7, 0.5);
+                        vec3 grass = vec3(0.2, 0.5, 0.2);
+                        vec3 forest = vec3(0.13, 0.37, 0.13);
+                        vec3 rock = vec3(0.4, 0.35, 0.3);
+                        vec3 snow = vec3(0.95, 0.95, 0.97);
+                        
+                        float normalizedHeight = (h + 0.25) / 1.5;
+                        seaLevel = seaLevel * 0.6;
+                        
+                        if (normalizedHeight < seaLevel - 0.1) return mix(deepWater, shallowWater, (normalizedHeight) / (seaLevel - 0.1));
+                        else if (normalizedHeight < seaLevel) return mix(shallowWater, beach, (normalizedHeight - (seaLevel - 0.1)) / 0.1);
+                        else if (normalizedHeight < seaLevel + 0.05) return beach;
+                        else if (normalizedHeight < 0.5) return mix(grass, forest, (normalizedHeight - 0.5) / 0.1 + 0.5);
+                        else if (normalizedHeight < 0.65) return mix(forest, rock, (normalizedHeight - 0.5) / 0.15);
+                        else if (normalizedHeight < 0.8) return mix(rock, snow, (normalizedHeight - 0.65) / 0.15);
+                        else return snow;
+                    }
+                    
+                    vec3 getTemperatureColor(float lat, float h) {
+                        float latitude = abs(lat);
+                        float temperature = 1.0 - latitude * 1.2 - h * 0.5;
+                        temperature = clamp(temperature, 0.0, 1.0);
+                        vec3 cold = vec3(0.2, 0.4, 0.8);
+                        vec3 cool = vec3(0.3, 0.6, 0.7);
+                        vec3 mild = vec3(0.5, 0.8, 0.4);
+                        vec3 warm = vec3(0.9, 0.7, 0.3);
+                        vec3 hot = vec3(0.9, 0.3, 0.2);
+                        if (temperature < 0.25) return mix(cold, cool, temperature * 4.0);
+                        if (temperature < 0.5) return mix(cool, mild, (temperature - 0.25) * 4.0);
+                        if (temperature < 0.75) return mix(mild, warm, (temperature - 0.5) * 4.0);
+                        return mix(warm, hot, (temperature - 0.75) * 4.0);
+                    }
+                    
+                    vec3 getHumidityColor(float lat, float lon, float h) {
+                        float humidity = sin(lon * 3.0 + lat * 2.0) * 0.5 + 0.5;
+                        humidity = humidity * (1.0 - h * 0.5);
+                        humidity = clamp(humidity, 0.0, 1.0);
+                        vec3 dry = vec3(0.8, 0.7, 0.4);
+                        vec3 arid = vec3(0.7, 0.6, 0.35);
+                        vec3 normal = vec3(0.4, 0.6, 0.4);
+                        vec3 humid = vec3(0.2, 0.5, 0.6);
+                        vec3 wet = vec3(0.1, 0.3, 0.5);
+                        if (humidity < 0.2) return mix(dry, arid, humidity * 5.0);
+                        if (humidity < 0.4) return mix(arid, normal, (humidity - 0.2) * 5.0);
+                        if (humidity < 0.6) return mix(normal, humid, (humidity - 0.4) * 5.0);
+                        if (humidity < 0.8) return mix(humid, wet, (humidity - 0.6) * 5.0);
+                        return wet;
+                    }
+                    
+                    void main() {
+                        vec3 normal = normalize(vNormal);
+                        float latitude = asin(normalize(vPosition).y);
+                        float longitude = atan(vPosition.z, vPosition.x);
+                        vec3 baseColor;
+                        if (uShadingMode == 0) baseColor = getHeightColor(vHeight, uSeaLevel);
+                        else if (uShadingMode == 1) baseColor = getTemperatureColor(latitude, vHeight);
+                        else baseColor = getHumidityColor(latitude, longitude, vHeight);
+                        float diffuse = max(dot(normal, uSunDirection), 0.0);
+                        float ambient = 0.15;
+                        float nightSide = 1.0 - smoothstep(-0.1, 0.3, diffuse);
+                        vec3 nightColor = baseColor * 0.08 + vec3(0.02, 0.02, 0.05);
+                        vec3 finalColor = mix(baseColor * (ambient + diffuse * 0.85), nightColor, nightSide);
+                        vec3 viewDir = normalize(cameraPosition - vWorldPosition);
+                        float fresnel = pow(1.0 - max(dot(viewDir, normal), 0.0), 3.0);
+                        finalColor += vec3(0.2, 0.4, 0.6) * fresnel * 0.3;
+                        gl_FragColor = vec4(finalColor, 1.0);
+                    }
+                `,
+                vertexColors: true
+            });
+            
+            planet = new THREE.Mesh(geometry, material);
+            scene.add(planet);
+        }
+        
+        function createAtmosphere() {
+            if (atmosphere) {
+                scene.remove(atmosphere);
+                atmosphere.geometry.dispose();
+                atmosphere.material.dispose();
+            }
+            
+            const geometry = new THREE.SphereGeometry(planetRadius + 0.8, 64, 64);
+            const material = new THREE.ShaderMaterial({
+                uniforms: {
+                    uSunDirection: { value: new THREE.Vector3(1, 0.5, 1).normalize() }
+                },
+                vertexShader: `
+                    varying vec3 vNormal;
+                    varying vec3 vWorldPosition;
+                    void main() {
+                        vNormal = normalize(normalMatrix * normal);
+                        vWorldPosition = (modelMatrix * vec4(position, 1.0)).xyz;
+                        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+                    }
+                `,
+                fragmentShader: `
+                    uniform vec3 uSunDirection;
+                    varying vec3 vNormal;
+                    varying vec3 vWorldPosition;
+                    void main() {
+                        vec3 viewDir = normalize(cameraPosition - vWorldPosition);
+                        float intensity = pow(0.7 - dot(vNormal, viewDir), 2.0);
+                        float sunFacing = max(dot(vNormal, uSunDirection), 0.0);
+                        vec3 dayColor = vec3(0.4, 0.6, 1.0);
+                        vec3 sunsetColor = vec3(1.0, 0.5, 0.2);
+                        vec3 atmColor = mix(dayColor, sunsetColor, pow(1.0 - sunFacing, 2.0));
+                        gl_FragColor = vec4(atmColor, intensity * 0.5);
+                    }
+                `,
+                transparent: true,
+                blending: THREE.AdditiveBlending,
+                side: THREE.BackSide
+            });
+            
+            atmosphere = new THREE.Mesh(geometry, material);
+            scene.add(atmosphere);
+        }
+        
+        // ============== AGENT VISUALIZATION ==============
+        
+        function createOrUpdateAgent(agentData) {
+            if (visualAgents.has(agentData.id)) {
+                updateAgentVisuals(agentData);
+                return;
+            }
+            
+            const group = new THREE.Group();
+            
+            // Main sphere
+            const geometry = new THREE.SphereGeometry(0.08, 16, 16);
+            const material = new THREE.MeshBasicMaterial({
+                color: agentData.color,
+                transparent: true,
+                opacity: 1
+            });
+            const mesh = new THREE.Mesh(geometry, material);
+            group.add(mesh);
+            
+            // Glow
+            const glowGeo = new THREE.SphereGeometry(0.12, 16, 16);
+            const glowMat = new THREE.MeshBasicMaterial({
+                color: agentData.color,
+                transparent: true,
+                opacity: 0.3
+            });
+            const glow = new THREE.Mesh(glowGeo, glowMat);
+            group.add(glow);
+            
+            // Trail
+            const trailMat = new THREE.LineBasicMaterial({
+                color: agentData.color,
+                transparent: true,
+                opacity: 0.6
+            });
+            const trailGeo = new THREE.BufferGeometry();
+            const trail = new THREE.Line(trailGeo, trailMat);
+            
+            scene.add(group);
+            scene.add(trail);
+            
+            visualAgents.set(agentData.id, {
+                group,
+                mesh,
+                glow,
+                trail,
+                trailPoints: [],
+                data: agentData
+            });
+            
+            // Set initial position
+            if (agentData.path && agentData.path.length > 0) {
+                const pos = agentData.path[0];
+                group.position.set(pos.x, pos.y, pos.z);
+            }
+        }
+        
+        function updateAgentVisuals(agentData) {
+            const visual = visualAgents.get(agentData.id);
+            if (!visual) return;
+            
+            visual.data = agentData;
+            
+            // Update color if changed
+            visual.mesh.material.color.set(agentData.color);
+            visual.glow.material.color.set(agentData.color);
+            visual.trail.material.color.set(agentData.color);
+        }
+        
+        function updateAgentPosition(agentId, position) {
+            const visual = visualAgents.get(agentId);
+            if (!visual || !position) return;
+            
+            visual.group.position.set(position.x, position.y, position.z);
+            
+            // Add to trail
+            visual.trailPoints.push(new THREE.Vector3(position.x, position.y, position.z));
+            if (visual.trailPoints.length > 50) {
+                visual.trailPoints.shift();
+            }
+            
+            // Update trail geometry
+            const positions = new Float32Array(visual.trailPoints.length * 3);
+            for (let i = 0; i < visual.trailPoints.length; i++) {
+                positions[i * 3] = visual.trailPoints[i].x;
+                positions[i * 3 + 1] = visual.trailPoints[i].y;
+                positions[i * 3 + 2] = visual.trailPoints[i].z;
+            }
+            visual.trail.geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        }
+        
+        // ============== UI UPDATES ==============
+        
+        function updateConnectionStatus(connected) {
+            const statusEl = document.getElementById('connection-status');
+            const textEl = document.getElementById('connection-text');
+            
+            if (connected) {
+                statusEl.classList.remove('disconnected');
+                statusEl.classList.add('connected');
+                textEl.textContent = 'Connected';
+            } else {
+                statusEl.classList.remove('connected');
+                statusEl.classList.add('disconnected');
+                textEl.textContent = 'Reconnecting...';
+            }
+        }
+        
+        function updateAgentUI() {
+            const listEl = document.getElementById('agent-list');
+            if (!listEl) return;
+            
+            let active = 0, completed = 0;
+            
+            // Build HTML for all agents
+            let html = '';
+            wsManager.agents.forEach((agent, id) => {
+                if (agent.state === 'traveling') active++;
+                if (agent.state === 'completed') completed++;
+                
+                const progress = Math.round(agent.progress * 100);
+                const stateClass = agent.state;
+                
+                html += `
+                    <div class="agent-info ${stateClass}">
+                        <div class="agent-header">
+                            <span class="agent-name" style="color: ${agent.color}">${agent.name}</span>
+                            <span class="status ${agent.state}">${agent.state}</span>
+                        </div>
+                        ${agent.current_task ? `<div class="agent-task">${agent.current_task}</div>` : ''}
+                        <div class="agent-progress">
+                            <div class="agent-progress-bar" style="width: ${progress}%"></div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            listEl.innerHTML = html;
+            document.getElementById('active-count').textContent = active;
+            document.getElementById('completed-count').textContent = completed;
+        }
+        
+        // ============== CONTROLS ==============
+        
+        function setupControls() {
+            document.getElementById('roughness').addEventListener('input', (e) => {
+                settings.roughness = parseFloat(e.target.value);
+                document.getElementById('roughness-val').textContent = settings.roughness.toFixed(1);
+            });
+            
+            document.getElementById('seaLevel').addEventListener('input', (e) => {
+                settings.seaLevel = parseFloat(e.target.value);
+                document.getElementById('seaLevel-val').textContent = settings.seaLevel.toFixed(2);
+                if (planet) planet.material.uniforms.uSeaLevel.value = settings.seaLevel;
+            });
+            
+            document.getElementById('rotationSpeed').addEventListener('input', (e) => {
+                settings.rotationSpeed = parseFloat(e.target.value);
+                document.getElementById('rotationSpeed-val').textContent = settings.rotationSpeed.toFixed(1);
+            });
+            
+            document.getElementById('dayNight').addEventListener('input', (e) => {
+                settings.dayNightSpeed = parseFloat(e.target.value);
+                document.getElementById('dayNight-val').textContent = settings.dayNightSpeed.toFixed(1);
+            });
+            
+            document.getElementById('regenerate').addEventListener('click', () => {
+                noise = new PerlinNoise();
+                createPlanet();
+                createAtmosphere();
+            });
+            
+            document.querySelectorAll('[data-mode]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    document.querySelectorAll('[data-mode]').forEach(b => b.classList.remove('active'));
+                    e.target.classList.add('active');
+                    
+                    const mode = e.target.dataset.mode;
+                    settings.shadingMode = mode;
+                    
+                    if (planet) {
+                        const modeIndex = mode === 'height' ? 0 : mode === 'temp' ? 1 : 2;
+                        planet.material.uniforms.uShadingMode.value = modeIndex;
+                    }
+                });
+            });
+            
+            document.getElementById('reset-agents').addEventListener('click', () => {
+                wsManager.send({type: 'RESET_ALL_AGENTS'});
+            });
+        }
+        
+        // ============== ANIMATION ==============
+        
+        let lastTime = performance.now();
+        let frameCount = 0;
+        let fps = 60;
+        
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            const currentTime = performance.now();
+            const delta = (currentTime - lastTime) / 1000;
+            lastTime = currentTime;
+            
+            frameCount++;
+            if (frameCount >= 30) {
+                fps = Math.round(30 / delta / 30);
+                document.getElementById('fps').textContent = fps;
+                frameCount = 0;
+            }
+            
+            // Planet rotation
+            planetRotation += settings.rotationSpeed * delta * 0.1;
+            if (planet) planet.rotation.y = planetRotation;
+            if (atmosphere) atmosphere.rotation.y = planetRotation;
+            
+            // Sun position
+            sunAngle += settings.dayNightSpeed * delta * 0.3;
+            const sunX = Math.cos(sunAngle) * 10;
+            const sunZ = Math.sin(sunAngle) * 10;
+            sunLight.position.set(sunX, 5, sunZ);
+            
+            const sunDir = new THREE.Vector3(sunX, 5, sunZ).normalize();
+            if (planet) planet.material.uniforms.uSunDirection.value = sunDir;
+            if (atmosphere) atmosphere.material.uniforms.uSunDirection.value = sunDir;
+            
+            // Update stars
+            scene.children.forEach(child => {
+                if (child.type === 'Points' && child.userData.material) {
+                    child.userData.material.uniforms.uTime.value += delta;
+                }
+            });
+            
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        
+        function onResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+        
+        // Initialize
+        init();
+    </script>
+</body>
+</html>

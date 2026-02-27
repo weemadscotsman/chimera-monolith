@@ -1,0 +1,66 @@
+# Core Framework
+fastapi>=0.109.0
+uvicorn[standard]>=0.27.0
+python-dotenv>=1.0.0
+pydantic>=2.5.0
+pydantic-settings>=2.1.0
+
+# Async & HTTP
+httpx>=0.26.0
+aiohttp>=3.9.0
+aiofiles>=23.2.0
+websockets>=12.0
+
+# AI/LLM Providers
+anthropic>=0.18.0
+openai>=1.10.0
+google-generativeai>=0.3.0
+
+# Security & Rate Limiting
+slowapi>=0.1.9
+python-jose[cryptography]>=3.3.0
+passlib[bcrypt]>=1.7.4
+python-multipart>=0.0.6
+
+# Database & Storage
+sqlalchemy>=2.0.0
+aiosqlite>=0.19.0
+sqlite-fts4>=1.0.0
+
+# Data Processing
+pyyaml>=6.0.1
+markdown>=3.5.0
+beautifulsoup4>=4.12.0
+chardet>=5.2.0
+numpy>=1.26.0
+
+# Code Analysis & Execution
+ast-decompiler>=0.7.0
+restrictedpython>=7.0a1
+
+# System Integration
+psutil>=5.9.0
+pywin32>=306; platform_system=="Windows"
+wmi>=1.5.1; platform_system=="Windows"
+
+# EXTREME CAPABILITIES - System Control
+pyautogui>=0.9.54
+pillow>=10.0.0
+pynput>=1.7.6
+
+# EXTREME CAPABILITIES - Audio
+sounddevice>=0.4.6
+pyaudio>=0.2.14
+pyttsx3>=2.90
+wavio>=0.0.9
+
+# EXTREME CAPABILITIES - Video
+opencv-python>=4.8.0
+
+# EXTREME CAPABILITIES - Network
+scapy>=2.5.0; platform_system!="Windows" or sys_platform!="win32"
+dnspython>=2.4.0
+
+# Monitoring & Logging
+prometheus-client>=0.19.0
+structlog>=24.1.0

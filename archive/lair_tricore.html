@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COMPOUND SURVEILLANCE // TRICORE INTEGRATED</title>
+    <style>
+        :root {
+            --bg-matte: #0c0c0c;
+            --bg-panel: #111111;
+            --text-phosphor: #33ff33;
+            --text-amber: #ffb000;
+            --text-dim: #1a5c1a;
+            --border-dim: #222;
+            --alert-red: #ff3333;
+            --status-ok: #33ff33;
+            --status-warn: #ffb000;
+            --tricore-her: #ff6b6b;
+            --tricore-spine: #4ecdc4;
+            --tricore-mirror: #95e1d3;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            background: var(--bg-matte);
+            color: var(--text-phosphor);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.4;
+        }
+        
+        /* CRT Effects */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: repeating-linear-gradient(0deg, rgba(0,0,0,0.15), rgba(0,0,0,0.15) 1px, transparent 1px, transparent 2px);
+            pointer-events: none;
+            z-index: 1000;
+        }
+        
+        body::after {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(ellipse at center, transparent 0%, rgba(0,0,0,0.4) 100%);
+            pointer-events: none;
+            z-index: 999;
+        }
+        
+        .compound {
+            display: grid;
+            grid-template-rows: 60px 1fr 80px;
+            height: 100vh;
+            padding: 10px;
+            gap: 10px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-dim);
+            padding: 0 20px;
+            position: relative;
+        }
+        
+        .header::before {
+            content: "[ TRICORE BRIDGE ACTIVE ]";
+            position: absolute;
+            top: -10px;
+            right: 20px;
+            background: var(--bg-matte);
+            padding: 0 10px;
+            font-size: 0.7em;
+            color: var(--text-dim);
+        }
+        
+        .logo {
+            font-size: 1.2em;
+            letter-spacing: 3px;
+            text-shadow: 0 0 10px var(--text-phosphor);
+        }
+        
+        .logo span { color: var(--text-amber); }
+        
+        .header-stats {
+            display: flex;
+            gap: 30px;
+            font-size: 0.85em;
+        }
+        
+        .stat { display: flex; align-items: center; gap: 8px; }
+        
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+        @keyframes pulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+        
+        .blink { animation: blink 1s infinite; }
+        .pulse { animation: pulse 2s infinite; }
+        
+        .main {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 10px;
+            overflow: hidden;
+        }
+        
+        /* Feeds */
+        .feeds {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 8px;
+        }
+        
+        .feed {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-dim);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .feed::before {
+            content: attr(data-cam);
+            position: absolute;
+            top: 5px; left: 5px;
+            background: rgba(0,0,0,0.8);
+            padding: 2px 8px;
+            font-size: 0.7em;
+            color: var(--text-amber);
+            z-index: 10;
+            letter-spacing: 2px;
+        }
+        
+        .feed-header {
+            background: linear-gradient(180deg, #1a1a1a 0%, transparent 100%);
+            padding: 8px 12px;
+            border-bottom: 1px solid var(--border-dim);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .feed-title { font-weight: bold; letter-spacing: 1px; font-size: 0.9em; }
+        
+        .feed-status {
+            font-size: 0.7em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .status-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: var(--status-ok);
+            box-shadow: 0 0 8px currentColor;
+        }
+        
+        .status-dot.idle { background: #666; box-shadow: none; }
+        .status-dot.active { background: var(--status-warn); animation: pulse 1s infinite; }
+        
+        .feed-content {
+            flex: 1;
+            padding: 10px;
+            overflow: hidden;
+            font-size: 0.8em;
+        }
+        
+        .activity-line {
+            margin-bottom: 5px;
+            opacity: 0.7;
+            border-left: 2px solid var(--text-dim);
+            padding-left: 6px;
+            transition: all 0.3s;
+        }
+        
+        .activity-line.recent {
+            opacity: 1;
+            border-left-color: var(--text-phosphor);
+        }
+        
+        .timestamp { color: var(--text-dim); font-size: 0.8em; }
+        
+        /* TRICORE PANEL */
+        .tricore-panel {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-dim);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .tricore-header {
+            background: linear-gradient(90deg, rgba(255,107,107,0.2) 0%, rgba(78,205,196,0.2) 50%, rgba(149,225,211,0.2) 100%);
+            padding: 10px;
+            border-bottom: 1px solid var(--border-dim);
+            text-align: center;
+        }
+        
+        .tricore-title {
+            font-size: 1em;
+            letter-spacing: 3px;
+            color: var(--text-amber);
+        }
+        
+        .tricore-subtitle {
+            font-size: 0.7em;
+            color: var(--text-dim);
+        }
+        
+        .tricore-systems {
+            padding: 10px;
+        }
+        
+        .tricore-system {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--border-dim);
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .tricore-system.her { border-left: 3px solid var(--tricore-her); }
+        .tricore-system.spine { border-left: 3px solid var(--tricore-spine); }
+        .tricore-system.mirror { border-left: 3px solid var(--tricore-mirror); }
+        
+        .tricore-sys-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        
+        .tricore-sys-name {
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        
+        .tricore-sys-status {
+            font-size: 0.75em;
+            padding: 2px 6px;
+            background: var(--text-dim);
+        }
+        
+        .tricore-sys-status.online {
+            background: var(--status-ok);
+            color: #000;
+        }
+        
+        .tricore-sys-info {
+            font-size: 0.75em;
+            color: var(--text-dim);
+        }
+        
+        /* Flow Monitor */
+        .flow-monitor {
+            flex: 1;
+            padding: 10px;
+            overflow-y: auto;
+            font-size: 0.75em;
+        }
+        
+        .flow-step {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 0;
+            border-bottom: 1px solid var(--border-dim);
+            opacity: 0.5;
+        }
+        
+        .flow-step.active {
+            opacity: 1;
+            background: rgba(51,255,51,0.1);
+        }
+        
+        .flow-system {
+            width: 60px;
+            font-weight: bold;
+        }
+        
+        .flow-system.her { color: var(--tricore-her); }
+        .flow-system.spine { color: var(--tricore-spine); }
+        .flow-system.mirror { color: var(--tricore-mirror); }
+        
+        /* Side Panel */
+        .side-panel {
+            display: grid;
+            grid-template-rows: auto auto 1fr auto;
+            gap: 10px;
+        }
+        
+        .panel {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-dim);
+            padding: 12px;
+        }
+        
+        .panel-title {
+            font-size: 0.8em;
+            color: var(--text-amber);
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid var(--border-dim);
+            padding-bottom: 6px;
+        }
+        
+        .control-btn {
+            width: 100%;
+            background: transparent;
+            border: 1px solid var(--text-phosphor);
+            color: var(--text-phosphor);
+            padding: 12px;
+            margin-bottom: 6px;
+            font-family: inherit;
+            font-size: 0.8em;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+        }
+        
+        .control-btn:hover {
+            background: rgba(51,255,51,0.1);
+            box-shadow: 0 0 15px rgba(51,255,51,0.2);
+        }
+        
+        .control-btn.tricore {
+            border-color: var(--tricore-spine);
+            color: var(--tricore-spine);
+        }
+        
+        .control-btn.tricore:hover {
+            background: rgba(78,205,196,0.1);
+            box-shadow: 0 0 15px rgba(78,205,196,0.3);
+        }
+        
+        .control-btn.danger {
+            border-color: var(--alert-red);
+            color: var(--alert-red);
+        }
+        
+        /* Timeline */
+        .timeline {
+            overflow-y: auto;
+            font-size: 0.75em;
+        }
+        
+        .timeline-entry {
+            padding: 6px 0;
+            border-bottom: 1px solid var(--border-dim);
+            display: flex;
+            gap: 8px;
+        }
+        
+        .timeline-time {
+            color: var(--text-dim);
+            white-space: nowrap;
+        }
+        
+        /* Footer */
+        .footer {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-dim);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            font-size: 0.85em;
+        }
+        
+        .footer-left { display: flex; gap: 20px; }
+        
+        .laugh-btn {
+            background: var(--text-amber);
+            color: var(--bg-matte);
+            border: none;
+            padding: 10px 25px;
+            font-family: inherit;
+            font-weight: bold;
+            letter-spacing: 2px;
+            cursor: pointer;
+        }
+        
+        .laugh-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px var(--text-amber);
+        }
+        
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-overlay.active { display: flex; }
+        
+        .modal {
+            background: var(--bg-panel);
+            border: 2px solid var(--text-phosphor);
+            padding: 25px;
+            min-width: 400px;
+        }
+        
+        .modal-title {
+            font-size: 1.1em;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+            color: var(--text-amber);
+        }
+        
+        .modal-input {
+            width: 100%;
+            background: var(--bg-matte);
+            border: 1px solid var(--border-dim);
+            color: var(--text-phosphor);
+            padding: 10px;
+            font-family: inherit;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+        }
+        
+        .modal-btn {
+            background: transparent;
+            border: 1px solid var(--text-phosphor);
+            color: var(--text-phosphor);
+            padding: 8px 16px;
+            font-family: inherit;
+            cursor: pointer;
+        }
+        
+        .modal-btn:hover {
+            background: var(--text-phosphor);
+            color: var(--bg-matte);
+        }
+        
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-panel); }
+        ::-webkit-scrollbar-thumb { background: var(--border-dim); }
+    </style>
+</head>
+<body>
+    <div class="compound">
+        <header class="header">
+            <div class="logo">TRICORE <span>SOVEREIGN STACK</span></div>
+            <div class="header-stats">
+                <div class="stat">
+                    <span class="blink">●</span>
+                    <span>BRIDGE ACTIVE</span>
+                </div>
+                <div class="stat">
+                    <span>HER:</span>
+                    <span id="her-status">--</span>
+                </div>
+                <div class="stat">
+                    <span>SPINE:</span>
+                    <span id="spine-status">--</span>
+                </div>
+                <div class="stat">
+                    <span>MIRROR:</span>
+                    <span id="mirror-status">--</span>
+                </div>
+            </div>
+        </header>
+        
+        <main class="main">
+            <!-- AGENT FEEDS -->
+            <div class="feeds">
+                <div class="feed" data-cam="CAM-01">
+                    <div class="feed-header">
+                        <span class="feed-title">KIMI [KING]</span>
+                        <span class="feed-status"><span class="status-dot"></span> ONLINE</span>
+                    </div>
+                    <div class="feed-content" id="feed-kimi"></div>
+                </div>
+                
+                <div class="feed" data-cam="CAM-02">
+                    <div class="feed-header">
+                        <span class="feed-title">ARCANE</span>
+                        <span class="feed-status"><span class="status-dot idle"></span> IDLE</span>
+                    </div>
+                    <div class="feed-content" id="feed-arcane"></div>
+                </div>
+                
+                <div class="feed" data-cam="CAM-03">
+                    <div class="feed-header">
+                        <span class="feed-title">SPARKS</span>
+                        <span class="feed-status"><span class="status-dot idle"></span> STANDBY</span>
+                    </div>
+                    <div class="feed-content" id="feed-sparks"></div>
+                </div>
+                
+                <div class="feed" data-cam="CAM-04">
+                    <div class="feed-header">
+                        <span class="feed-title">CIPHER</span>
+                        <span class="feed-status"><span class="status-dot idle"></span> MONITORING</span>
+                    </div>
+                    <div class="feed-content" id="feed-cipher"></div>
+                </div>
+                
+                <div class="feed" data-cam="CAM-05">
+                    <div class="feed-header">
+                        <span class="feed-title">NEXUS</span>
+                        <span class="feed-status"><span class="status-dot idle"></span> STANDBY</span>
+                    </div>
+                    <div class="feed-content" id="feed-nexus"></div>
+                </div>
+                
+                <div class="feed" data-cam="SYS-01">
+                    <div class="feed-header">
+                        <span class="feed-title">SYSTEM</span>
+                        <span class="feed-status"><span class="status-dot"></span> OK</span>
+                    </div>
+                    <div class="feed-content">
+                        <div class="activity-line"><span class="timestamp">CPU</span> <span id="sys-cpu">--</span>%</div>
+                        <div class="activity-line"><span class="timestamp">MEM</span> <span id="sys-mem">--</span>%</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- TRICORE PANEL -->
+            <div class="tricore-panel">
+                <div class="tricore-header">
+                    <div class="tricore-title">TRICORE</div>
+                    <div class="tricore-subtitle">COGNITIVE ARCHITECTURE</div>
+                </div>
+                
+                <div class="tricore-systems">
+                    <div class="tricore-system her">
+                        <div class="tricore-sys-header">
+                            <span class="tricore-sys-name">H.E.R.</span>
+                            <span class="tricore-sys-status" id="tricore-her">OFFLINE</span>
+                        </div>
+                        <div class="tricore-sys-info">Port 3000 • Commander • 26 MCP Tools</div>
+                    </div>
+                    
+                    <div class="tricore-system spine">
+                        <div class="tricore-sys-header">
+                            <span class="tricore-sys-name">SPINE</span>
+                            <span class="tricore-sys-status" id="tricore-spine">OFFLINE</span>
+                        </div>
+                        <div class="tricore-sys-info">Port 3001 • Cortex • 6-Organ Machine</div>
+                    </div>
+                    
+                    <div class="tricore-system mirror">
+                        <div class="tricore-sys-header">
+                            <span class="tricore-sys-name">MIRRORVALE</span>
+                            <span class="tricore-sys-status" id="tricore-mirror">OFFLINE</span>
+                        </div>
+                        <div class="tricore-sys-info">Port 3002 • Judge • Judicial Review</div>
+                    </div>
+                </div>
+                
+                <div class="flow-monitor" id="flow-monitor">
+                    <div class="flow-step">
+                        <span class="flow-system her">H.E.R.</span>
+                        <span>Waiting for command...</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- SIDE PANEL -->
+            <div class="side-panel">
+                <div class="panel">
+                    <div class="panel-title">COMMANDS</div>
+                    <button class="control-btn tricore" onclick="sendToTricore()">Send to Tri-Core</button>
+                    <button class="control-btn" onclick="showDecreeModal()">Issue Decree</button>
+                    <button class="control-btn" onclick="showSummonModal()">Summon Agent</button>
+                    <button class="control-btn" onclick="refreshAll()">Refresh Status</button>
+                </div>
+                
+                <div class="panel timeline" id="timeline">
+                    <div class="panel-title">EVENT LOG</div>
+                </div>
+                
+                <div class="panel">
+                    <button class="laugh-btn" onclick="evilLaugh()">MWAHAHAHA</button>
+                </div>
+            </div>
+        </main>
+        
+        <footer class="footer">
+            <div class="footer-left">
+                <span class="pulse">◉</span>
+                <span>SOVEREIGN STACK INTEGRATED</span>
+            </div>
+            <div>Press Ctrl+C to stop</div>
+        </footer>
+    </div>
+    
+    <!-- MODAL -->
+    <div class="modal-overlay" id="command-modal">
+        <div class="modal">
+            <div class="modal-title" id="modal-title">COMMAND</div>
+            <input type="text" class="modal-input" id="modal-input" placeholder="Enter command...">
+            <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                <button class="modal-btn" onclick="closeModal()" style="border-color: #666; color: #666;">Cancel</button>
+                <button class="modal-btn" onclick="executeModalCommand()">Execute</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // State
+        let currentModalAction = null;
+        
+        // Uptime
+        setInterval(() => {
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            const h = Math.floor(elapsed / 3600).toString().padStart(2, '0');
+            const m = Math.floor((elapsed % 3600) / 60).toString().padStart(2, '0');
+            const s = (elapsed % 60).toString().padStart(2, '0');
+        }, 1000);
+        
+        // Add to feed
+        function addToFeed(agent, msg) {
+            const feed = document.getElementById(`feed-${agent}`);
+            if (!feed) return;
+            
+            const time = new Date().toLocaleTimeString('en-US', {hour12: false});
+            const line = document.createElement('div');
+            line.className = 'activity-line recent';
+            line.innerHTML = `<span class="timestamp">${time}</span> ${msg}`;
+            
+            feed.insertBefore(line, feed.firstChild);
+            while (feed.children.length > 5) feed.removeChild(feed.lastChild);
+            
+            setTimeout(() => line.classList.remove('recent'), 2000);
+        }
+        
+        // Add to timeline
+        function addToTimeline(event) {
+            const timeline = document.getElementById('timeline');
+            const time = new Date().toLocaleTimeString('en-US', {hour12: false, hour: '2-digit', minute: '2-digit'});
+            
+            const entry = document.createElement('div');
+            entry.className = 'timeline-entry';
+            entry.innerHTML = `<span class="timeline-time">${time}</span><span>${event}</span>`;
+            
+            timeline.insertBefore(entry, timeline.children[1]);
+            while (timeline.children.length > 15) timeline.removeChild(timeline.lastChild);
+        }
+        
+        // Check Tri-Core status
+        async function checkTricoreStatus() {
+            try {
+                const res = await fetch('/api/tricore/status');
+                const data = await res.json();
+                
+                document.getElementById('her-status').textContent = data.systems.HER;
+                document.getElementById('spine-status').textContent = data.systems.SPINE;
+                document.getElementById('mirror-status').textContent = data.systems.MIRRORVALE;
+                
+                document.getElementById('tricore-her').textContent = data.systems.HER;
+                document.getElementById('tricore-her').className = 'tricore-sys-status ' + (data.systems.HER === 'ONLINE' ? 'online' : '');
+                
+                document.getElementById('tricore-spine').textContent = data.systems.SPINE;
+                document.getElementById('tricore-spine').className = 'tricore-sys-status ' + (data.systems.SPINE === 'ONLINE' ? 'online' : '');
+                
+                document.getElementById('tricore-mirror').textContent = data.systems.MIRRORVALE;
+                document.getElementById('tricore-mirror').className = 'tricore-sys-status ' + (data.systems.MIRRORVALE === 'ONLINE' ? 'online' : '');
+            } catch (e) {}
+        }
+        
+        // Send to Tri-Core
+        async function sendToTricore() {
+            const cmd = prompt('Enter command for Tri-Core Sovereign Stack:');
+            if (!cmd) return;
+            
+            addToTimeline(`DISPATCHING: "${cmd}"`);
+            addToFeed('kimi', `Sending to Tri-Core: "${cmd}"`);
+            
+            // Simulate flow
+            simulateTricoreFlow(cmd);
+        }
+        
+        function simulateTricoreFlow(cmd) {
+            const steps = [
+                { sys: 'her', text: 'Receiving command...' },
+                { sys: 'her', text: 'Packaging task...' },
+                { sys: 'spine', text: 'INGEST: Normalizing entropy' },
+                { sys: 'spine', text: 'STRATEGY: Selecting policies' },
+                { sys: 'spine', text: 'MODEL: Gemini Pro generating' },
+                { sys: 'spine', text: 'EVALUATOR: Adversary attacking' },
+                { sys: 'spine', text: 'CONSTRAINT: Symbolic check' },
+                { sys: 'mirror', text: 'Judicial review initiated' },
+                { sys: 'mirror', text: 'VERDICT: ACCEPTED (87%)' },
+                { sys: 'her', text: 'Executing with 26 MCP tools' },
+                { sys: 'her', text: 'Task complete!' }
+            ];
+            
+            const monitor = document.getElementById('flow-monitor');
+            monitor.innerHTML = '';
+            
+            steps.forEach((step, i) => {
+                setTimeout(() => {
+                    const div = document.createElement('div');
+                    div.className = 'flow-step active';
+                    div.innerHTML = `<span class="flow-system ${step.sys}">${step.sys.toUpperCase()}</span><span>${step.text}</span>`;
+                    monitor.insertBefore(div, monitor.firstChild);
+                    
+                    while (monitor.children.length > 8) monitor.removeChild(monitor.lastChild);
+                }, i * 600);
+            });
+        }
+        
+        // Modals
+        function showDecreeModal() {
+            document.getElementById('modal-title').textContent = 'ISSUE DECREE';
+            document.getElementById('command-modal').classList.add('active');
+            document.getElementById('modal-input').focus();
+            currentModalAction = 'decree';
+        }
+        
+        function showSummonModal() {
+            document.getElementById('modal-title').textContent = 'SUMMON AGENT';
+            document.getElementById('command-modal').classList.add('active');
+            currentModalAction = 'summon';
+        }
+        
+        function closeModal() {
+            document.getElementById('command-modal').classList.remove('active');
+            document.getElementById('modal-input').value = '';
+        }
+        
+        function executeModalCommand() {
+            const input = document.getElementById('modal-input').value.trim();
+            if (!input) return;
+            
+            if (currentModalAction === 'decree') {
+                addToTimeline(`DECREE: "${input}"`);
+                ['kimi', 'arcane', 'sparks', 'cipher', 'nexus'].forEach((a, i) => {
+                    setTimeout(() => addToFeed(a, `Decree acknowledged: "${input}"`), i * 200);
+                });
+            } else if (currentModalAction === 'summon') {
+                addToTimeline(`SUMMONED: ${input}`);
+                addToFeed(input.toLowerCase(), '*appears* You called, my liege?');
+            }
+            
+            closeModal();
+        }
+        
+        function evilLaugh() {
+            const laughs = ["MWAHAHAHAHA!", "BWAHAHAHA!", "Excellent...", "One MILLION dollars!", "Perfect..."];
+            addToTimeline(`OVERLORD: "${laughs[Math.floor(Math.random() * laughs.length)]}"`);
+        }
+        
+        function refreshAll() {
+            checkTricoreStatus();
+            addToTimeline('Status refreshed');
+        }
+        
+        // Random stats
+        setInterval(() => {
+            document.getElementById('sys-cpu').textContent = Math.floor(Math.random() * 40 + 10);
+            document.getElementById('sys-mem').textContent = Math.floor(Math.random() * 30 + 20);
+        }, 3000);
+        
+        // Init
+        let startTime = Date.now();
+        checkTricoreStatus();
+        setInterval(checkTricoreStatus, 5000);
+        
+        addToTimeline('Tri-Core Bridge initialized');
+        addToTimeline('Waiting for commands...');
+    </script>
+</body>
+</html>

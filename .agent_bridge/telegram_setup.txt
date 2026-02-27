@@ -1,0 +1,25 @@
+# ECOS Telegram Bot - BotFather Setup Complete
+# Paste this into BotFather to configure your bot
+
+/start
+
+# Then use these commands:
+/setcommands
+
+build - Build the kernel
+status - Check build status
+test - Run QEMU tests
+log - View recent logs
+rebuild - Clean rebuild kernel
+panic - Emergency stop
+
+# Set bot description:
+/setdescription
+ECOS Kernel Build Bot - Control your OS build from Telegram
+
+# Set about text:
+/setabout
+I manage ECOS kernel builds. Send /build to compile, /test to run in QEMU.
+
+# Bot commands for ECOS integration:
+# Save your bot token to: .agent_bridge/telegram_token.txt

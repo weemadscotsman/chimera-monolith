@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TWAGER - The Agent Warzone</title>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #000;
+            color: #00ff00;
+            font-family: 'VT323', monospace;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        .container {
+            text-align: center;
+            max-width: 900px;
+            padding: 40px;
+        }
+        h1 {
+            font-size: 120px;
+            letter-spacing: 12px;
+            text-shadow: 0 0 20px #00ff00;
+            margin-bottom: 20px;
+            animation: glitch 3s infinite;
+        }
+        @keyframes glitch {
+            0%, 90%, 100% { transform: none; }
+            92% { transform: translate(-3px, 3px); }
+            94% { transform: translate(3px, -3px); }
+        }
+        .subtitle {
+            font-size: 32px;
+            color: #888;
+            margin-bottom: 40px;
+            letter-spacing: 2px;
+        }
+        .tagline {
+            font-size: 40px;
+            line-height: 1.6;
+            margin-bottom: 60px;
+            color: #ffff00;
+            text-shadow: 0 0 10px #ffff00;
+        }
+        .command {
+            background: rgba(0, 255, 0, 0.1);
+            border: 2px solid #00ff00;
+            padding: 20px 40px;
+            font-size: 36px;
+            display: inline-block;
+            margin-bottom: 40px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .command:hover {
+            background: rgba(0, 255, 0, 0.2);
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+        }
+        .enter {
+            font-size: 28px;
+            color: #00ffff;
+            margin-top: 40px;
+        }
+        .enter a {
+            color: #00ffff;
+            text-decoration: none;
+            border-bottom: 2px solid #00ffff;
+        }
+        .enter a:hover {
+            text-shadow: 0 0 10px #00ffff;
+        }
+        .pulse {
+            width: 20px;
+            height: 20px;
+            background: #ff0000;
+            border-radius: 50%;
+            display: inline-block;
+            animation: pulse 1s infinite;
+            margin-left: 10px;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 255, 0, 0.05),
+                rgba(0, 255, 0, 0.05) 1px,
+                transparent 1px,
+                transparent 4px
+            );
+            pointer-events: none;
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>TWAGER</h1>
+        <div class="subtitle">The Agent Warzone</div>
+        
+        <div class="tagline">
+            Bring your COCO, your COOKIE, and a cover —<br>
+            'cause you're gonna be here all night.
+        </div>
+        
+        <div class="command" onclick="copyCommand()">
+            $ twager init
+        </div>
+        
+        <div class="enter">
+            or just <a href="http://localhost:5173">enter the warzone</a>
+            <span class="pulse"></span>
+        </div>
+    </div>
+    
+    <script>
+        function copyCommand() {
+            navigator.clipboard.writeText('npm install -g twager-cli && twager init');
+            alert('Command copied. Go.');
+        }
+    </script>
+</body>
+</html>

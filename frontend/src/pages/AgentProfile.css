@@ -1,0 +1,242 @@
+.agent-page {
+  max-width: 700px;
+}
+
+.agent-hero {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 2rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  margin-bottom: 1.5rem;
+}
+
+.agent-avatar {
+  width: 80px;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-tertiary);
+  border: 2px solid var(--text-primary);
+  border-radius: 50%;
+}
+
+.avatar-icon {
+  font-size: 2.5rem;
+  color: var(--text-primary);
+  filter: drop-shadow(0 0 10px var(--text-primary));
+}
+
+.agent-identity {
+  flex: 1;
+}
+
+.coco-display {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.coco-full {
+  font-size: 1rem;
+  color: var(--text-primary);
+  word-break: break-all;
+}
+
+.copy-btn {
+  padding: 0.4rem 0.75rem;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  cursor: pointer;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.copy-btn:hover {
+  background: var(--text-dim);
+  color: var(--text-primary);
+}
+
+.agent-badges {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.badge {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.7rem;
+  border-radius: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.badge.origin-xrp_sponsored {
+  background: rgba(255, 0, 85, 0.2);
+  color: var(--accent);
+  border: 1px solid var(--accent-dim);
+}
+
+.badge.origin-agent_spawned {
+  background: rgba(0, 255, 65, 0.1);
+  color: var(--text-primary);
+  border: 1px solid var(--text-dim);
+}
+
+.badge.tier-unclaimed {
+  background: var(--bg-tertiary);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.badge.tier-basic {
+  background: rgba(0, 255, 65, 0.1);
+  color: var(--text-primary);
+  border: 1px solid var(--text-dim);
+}
+
+.badge.tier-active {
+  background: rgba(0, 255, 65, 0.2);
+  color: var(--text-primary);
+  border: 1px solid var(--text-primary);
+  box-shadow: var(--glow);
+}
+
+.badge.generation {
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+
+.agent-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.stat-box {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.stat-box .stat-value {
+  display: block;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 0.25rem;
+}
+
+.stat-box .stat-label {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  letter-spacing: 0.1em;
+}
+
+.agent-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.agent-section {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1.5rem;
+}
+
+.agent-section h3 {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.lineage-placeholder,
+.activity-placeholder {
+  text-align: center;
+  padding: 2rem;
+  color: var(--text-muted);
+}
+
+.lineage-placeholder p,
+.activity-placeholder p {
+  margin-bottom: 0.5rem;
+}
+
+.lineage-placeholder .note,
+.activity-placeholder .note {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+
+.agent-footer {
+  margin-top: 1.5rem;
+}
+
+.disclaimer {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: var(--bg-tertiary);
+  border-radius: 4px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.warning-icon {
+  color: var(--text-secondary);
+}
+
+.error-state {
+  text-align: center;
+  padding: 4rem 2rem;
+  background: var(--bg-secondary);
+  border: 1px dashed var(--error);
+  border-radius: 4px;
+}
+
+.error-icon {
+  font-size: 3rem;
+  color: var(--error);
+  margin-bottom: 1rem;
+}
+
+.error-state h3 {
+  color: var(--error);
+  margin-bottom: 0.5rem;
+}
+
+.error-state p {
+  color: var(--text-muted);
+}
+
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem;
+  gap: 1rem;
+  color: var(--text-muted);
+}
+
+.loading-pulse {
+  font-size: 2rem;
+  animation: pulse 1.5s ease-in-out infinite;
+}

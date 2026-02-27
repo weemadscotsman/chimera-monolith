@@ -1,0 +1,288 @@
+# MoltBot Security Configuration
+# This file contains security settings for the MoltBot Gateway
+
+# =============================================================================
+# Authentication Settings
+# =============================================================================
+authentication:
+  # API Key settings
+  api_key_header: "Authorization"
+  api_key_prefix: "Bearer "
+  
+  # Session settings
+  session_ttl: 3600  # 1 hour in seconds
+  max_sessions_per_ip: 10
+  
+  # Rate limiting for auth attempts
+  max_auth_failures: 5
+  auth_lockout_duration: 300  # 5 minutes
+
+# =============================================================================
+# Rate Limiting
+# =============================================================================
+rate_limiting:
+  # Default rate limits (requests per window)
+  default_limit: 100
+  default_window: 60  # seconds
+  
+  # Endpoint-specific limits
+  endpoints:
+    health:
+      limit: 30
+      window: 60
+    chat:
+      limit: 20
+      window: 60
+    tools_read:
+      limit: 60
+      window: 60
+    tools_write:
+      limit: 30
+      window: 60
+    tools_list:
+      limit: 60
+      window: 60
+    tools_shell:
+      limit: 10
+      window: 60
+    admin:
+      limit: 10
+      window: 60
+
+# =============================================================================
+# CORS Settings
+# =============================================================================
+cors:
+  # Allowed origins (exact match)
+  allowed_origins:
+    - "http://localhost:5173"
+    - "http://localhost:3000"
+    - "http://127.0.0.1:5173"
+    - "http://127.0.0.1:3000"
+  
+  # Allow credentials (cookies, auth headers)
+  allow_credentials: true
+  
+  # Allowed methods
+  allowed_methods:
+    - "GET"
+    - "POST"
+    - "PUT"
+    - "DELETE"
+    - "OPTIONS"
+  
+  # Allowed headers
+  allowed_headers:
+    - "Authorization"
+    - "Content-Type"
+    - "X-CSRF-Token"
+    - "X-Request-ID"
+  
+  # Exposed headers
+  exposed_headers:
+    - "X-Request-ID"
+  
+  # Max age for preflight cache
+  max_age: 600
+
+# =============================================================================
+# Trusted Hosts
+# =============================================================================
+trusted_hosts:
+  - "localhost"
+  - "127.0.0.1"
+  - "*.localhost"
+
+# =============================================================================
+# Request Limits
+# =============================================================================
+request_limits:
+  max_body_size: 10485760  # 10MB
+  max_json_depth: 20
+  max_string_length: 100000
+  max_array_length: 10000
+  max_file_upload_size: 5242880  # 5MB
+
+# =============================================================================
+# Security Headers
+# =============================================================================
+security_headers:
+  # Content Security Policy
+  content_security_policy: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; font-src 'self'; object-src 'none'; frame-ancestors 'none';"
+  
+  # Strict Transport Security (HTTPS only)
+  strict_transport_security: "max-age=31536000; includeSubDomains; preload"
+  
+  # XSS Protection
+  xss_protection: "1; mode=block"
+  
+  # Content Type Options
+  content_type_options: "nosniff"
+  
+  # Frame Options
+  frame_options: "DENY"
+  
+  # Referrer Policy
+  referrer_policy: "strict-origin-when-cross-origin"
+  
+  # Permissions Policy
+  permissions_policy: "camera=(), microphone=(), geolocation=(), accelerometer=(), gyroscope=(), magnetometer=(), payment=(), usb=(), serial=()"
+
+# =============================================================================
+# Path Security
+# =============================================================================
+path_security:
+  # Maximum path length
+  max_path_length: 4096
+  
+  # Blocked path patterns (regex)
+  blocked_patterns:
+    - "\\.\\./"
+    - "\\.\.\\\\"
+    - "%2e%2e"
+    - "%252e%252e"
+    - "\\x00"
+    - "~"
+    - "\\$\\w+"
+    - "\\$\\{[^}]*\\}"
+  
+  # Sensitive paths that should never be accessed
+  sensitive_paths:
+    - "/etc/passwd"
+    - "/etc/shadow"
+    - "/etc/hosts"
+    - "/proc"
+    - "/sys"
+    - "/dev"
+    - "C:\\Windows\\System32"
+    - ".ssh"
+    - ".gnupg"
+    - ".aws"
+    - ".azure"
+    - "id_rsa"
+    - "id_dsa"
+    - "id_ecdsa"
+    - "id_ed25519"
+    - ".env"
+    - "credentials"
+    - "secrets"
+    - "private_key"
+
+# =============================================================================
+# Command Security
+# =============================================================================
+command_security:
+  # Allowed commands (whitelist)
+  allowed_commands:
+    - "ls"
+    - "dir"
+    - "echo"
+    - "cat"
+    - "type"
+    - "head"
+    - "tail"
+    - "find"
+    - "grep"
+    - "wc"
+    - "pwd"
+    - "cd"
+    - "whoami"
+    - "date"
+    - "time"
+    - "git"
+    - "python"
+    - "python3"
+  
+  # Commands requiring explicit approval
+  restricted_commands:
+    - "rm"
+    - "del"
+    - "rmdir"
+    - "rd"
+    - "format"
+    - "mkfs"
+    - "dd"
+    - "fdisk"
+  
+  # Maximum command length
+  max_command_length: 8192
+  
+  # Command timeout
+  command_timeout: 30
+
+# =============================================================================
+# File Security
+# =============================================================================
+file_security:
+  # Maximum file size for reads
+  max_read_size: 5242880  # 5MB
+  
+  # Maximum file size for writes
+  max_write_size: 5242880  # 5MB
+  
+  # Maximum directory items to list
+  max_dir_items: 100
+  
+  # Blocked file extensions
+  blocked_extensions:
+    - ".exe"
+    - ".dll"
+    - ".bat"
+    - ".cmd"
+    - ".sh"
+    - ".php"
+    - ".jsp"
+    - ".asp"
+    - ".aspx"
+
+# =============================================================================
+# Audit Logging
+# =============================================================================
+audit_logging:
+  # Enable audit logging
+  enabled: true
+  
+  # Log file path (relative to working directory)
+  log_file: "logs/security_audit.log"
+  
+  # Events to log
+  events:
+    - authentication
+    - authorization
+    - file_access
+    - command_execution
+    - suspicious_activity
+  
+  # Log retention (days)
+  retention_days: 30
+
+# =============================================================================
+# CSRF Protection
+# =============================================================================
+csrf:
+  # Enable CSRF protection
+  enabled: true
+  
+  # Token TTL
+  token_ttl: 3600  # 1 hour
+  
+  # Cookie settings
+  cookie_secure: true
+  cookie_http_only: true
+  cookie_same_site: "strict"
+
+# =============================================================================
+# Input Validation
+# =============================================================================
+input_validation:
+  # Sanitize input strings
+  sanitize_strings: true
+  
+  # Check for SQL injection patterns
+  check_sql_injection: true
+  
+  # Check for XSS patterns
+  check_xss: true
+  
+  # Maximum nested JSON depth
+  max_json_depth: 20

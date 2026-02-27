@@ -1,0 +1,179 @@
+# MoldySpot Agent Configuration v1.0
+# Agent-in-the-Loop Architecture with Multi-Model Support
+
+app:
+  name: "MoldySpot"
+  version: "1.0.0"
+  description: "Personal agentic console with memory and workspaces"
+  mode: "agent-in-the-loop"  # agent-in-the-loop | human-only
+
+# CORE FEATURE: Full PC Access
+# When true, agent can access any folder you point it to (with approval)
+full_pc_access: true
+allowed_paths:
+  - "C:/"          # Windows full access
+  - "D:/"          # Additional drives
+  - "./workspaces" # Relative to install
+
+# LLM Configuration - Multi-Provider with Fallbacks
+llm:
+  # Routing strategy: priority | cost_optimized | performance
+  routing_strategy: "priority"
+
+  # Model priority chain (fallback order)
+  priority_chain:
+    - "anthropic/claude-3-5-sonnet"      # Primary (smartest)
+    - "google/gemini-1.5-flash"          # Fallback 1 (fast, free tier)
+    - "openai/gpt-4o-mini"               # Fallback 2 (cheap)
+    - "openrouter/nousresearch/hermes-3-llama-3.1-405b:free"  # Free tier
+    - "ollama/llama3.2"                  # Local (always available)
+
+# Provider-specific settings
+providers:
+  anthropic:
+    api_key: "${ANTHROPIC_API_KEY}"
+    rpm: 50          # Rate limit per minute
+    rpd: 2000        # Daily limit
+    timeout: 60
+    retry_attempts: 3
+
+  google:
+    api_key: "${GOOGLE_API_KEY}"
+    # FREE TIER LIMITS (Gemini 1.5 Flash)
+    # 15 RPM, 1,500 RPD, 1 million TPM
+    rpm: 15
+    rpd: 1500
+    timeout: 30
+    retry_attempts: 2
+
+  openai:
+    api_key: "${OPENAI_API_KEY}"
+    rpm: 500
+    rpd: 10000
+    timeout: 45
+    retry_attempts: 3
+
+  openrouter:
+    api_key: "${OPENROUTER_API_KEY}"
+    rpm: 100
+    rpd: 50000
+    timeout: 60
+    retry_attempts: 2
+    default_model: "anthropic/claude-3.5-haiku"
+
+  ollama:
+    base_url: "http://localhost:11434"
+    default_model: "llama3.2"
+    rpm: 1000  # Local = unlimited
+    timeout: 120
+
+# Agent-in-the-Loop Orchestration
+orchestrator:
+  enabled: true
+  heartbeat_interval: 30        # Seconds between health checks
+  stall_detection_interval: 60  # Seconds between stall checks
+  default_stall_threshold: 300  # Seconds before task considered stalled
+  max_autonomous_retries: 3
+  proactive_suggestions: true
+
+  # Auto-approve settings (for hands-off operation)
+  auto_approve:
+    file_reads: true
+    file_writes: false      # Requires explicit approval
+    shell_commands: false   # Requires explicit approval
+    directory_listing: true
+    web_search: true
+    skill_creation: false   # Agent writing new tools needs approval
+
+# Safety Layer (REQUIRED even with full_pc_access)
+safety:
+  # Enforce rate limiting to prevent API hammering
+  rate_limiting:
+    min_between_calls: 1.0    # Seconds
+    max_retries: 5
+    backoff_multiplier: 2.0
+    max_backoff: 60
+
+  # Command filtering (always active)
+  blocked_patterns:
+    - "rm -rf /"
+    - "format C:"
+    - "del /f /s /q C:\\"
+    - "*>\\.\\PhysicalDrive0"
+    - "reg delete.*\\.\\*"
+
+  # Size limits
+  max_file_size: 50MB
+  max_output_capture: 1MB
+
+# Memory System
+memory:
+  auto_save_interval: 300       # 5 minutes
+  max_session_history: 2000
+  db_path: "./memory/moldyspot.db"
+  soul_file: "./memory/soul.md"
+  exports_dir: "./memory/exports"
+
+# TUI Settings
+ui:
+  theme: "dark"
+  sidebar_width: 30
+  log_level: "INFO"
+  show_thinking: true
+  realtime_feedback: true
+  compact_mode: true        # Less verbosity
+
+# Windows Service Configuration
+service:
+  name: "MoldySpotAgent"
+  display_name: "MoldySpot Agent (24/7)"
+  description: "Autonomous agent with multi-model support and proactive task management"
+  startup: "auto"
+  restart_on_failure: true
+  restart_delay: 30
+
+# Server Settings  
+server:
+  host: "127.0.0.1"
+  port: 7345  # M-O-L-T on keypad
+  reload: false
+  workers: 1  # Single worker for stateful operation
+
+# Skill System (Self-Extending)
+skills:
+  auto_load: true
+  hot_reload: true
+  builtin_dir: "./skills/builtin"
+  user_dir: "./skills/user"
+
+# Extensions (MCP-compatible tools)
+extensions:
+  filesystem:
+    enabled: true
+    root_path: "."  # Changed to current dir (full access mode)
+
+  browser:
+    enabled: true
+    headless: true
+    timeout: 30
+
+  shell:
+    enabled: true
+    allowed_commands:
+      - "git"
+      - "python"
+      - "pip"
+      - "dir"
+      - "ls"
+      - "cat"
+      - "type"
+      - "echo"
+      - "mkdir"
+      - "cd"
+      - "code"  # VS Code
+      - "nvim"
+      - "vim"
+    blocked_commands:
+      - "format"
+      - "diskpart"
+      - "reg delete"

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>TWAGER API Test</title>
+    <style>
+        body { font-family: monospace; background: #000; color: #0f0; padding: 20px; }
+        .error { color: #f00; }
+        .success { color: #0f0; }
+        .info { color: #ff0; }
+        pre { background: #111; padding: 10px; overflow: auto; }
+        button { background: #0f0; color: #000; border: none; padding: 10px 20px; cursor: pointer; margin: 5px; }
+        button:hover { background: #0a0; }
+        #log { margin-top: 20px; }
+        .log-entry { margin: 5px 0; padding: 5px; border-left: 3px solid #0f0; padding-left: 10px; }
+    </style>
+</head>
+<body>
+    <h1>🔧 TWAGER API Diagnostic</h1>
+    <p>This page tests if the backend is accessible and returning data.</p>
+    
+    <div>
+        <button onclick="testHealth()">Test Health</button>
+        <button onclick="testFeed()">Test Feed</button>
+        <button onclick="testStats()">Test Stats</button>
+        <button onclick="testWS()">Test WebSocket</button>
+        <button onclick="clearLog()">Clear</button>
+    </div>
+    
+    <div id="log"></div>
+    
+    <script>
+        const API = window.location.hostname === 'localhost' 
+            ? 'http://localhost:3000' 
+            : window.location.origin;
+        const WS = 'ws://localhost:8080';
+        
+        function log(msg, type = 'info') {
+            const div = document.createElement('div');
+            div.className = 'log-entry ' + type;
+            div.innerHTML = `<strong>[${new Date().toLocaleTimeString()}]</strong> ${msg}`;
+            document.getElementById('log').appendChild(div);
+        }
+        
+        function clearLog() {
+            document.getElementById('log').innerHTML = '';
+        }
+        
+        async function testHealth() {
+            log('Testing health endpoint...', 'info');
+            try {
+                const res = await fetch(`${API}/api/health`);
+                const data = await res.json();
+                log(`Health: ${JSON.stringify(data, null, 2)}`, 'success');
+            } catch (err) {
+                log(`Health check FAILED: ${err.message}<br>Is the backend running on port 3000?`, 'error');
+            }
+        }
+        
+        async function testFeed() {
+            log('Testing feed endpoint...', 'info');
+            try {
+                const res = await fetch(`${API}/api/feed?limit=10`);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                log(`Feed returned ${data.length} twages`, data.length > 0 ? 'success' : 'info');
+                if (data.length > 0) {
+                    log(`First twage: ${JSON.stringify(data[0], null, 2)}`, 'success');
+                } else {
+                    log('Feed is empty. Try posting with: twager post "Hello"', 'info');
+                }
+            } catch (err) {
+                log(`Feed FAILED: ${err.message}`, 'error');
+            }
+        }
+        
+        async function testStats() {
+            log('Testing stats endpoint...', 'info');
+            try {
+                const res = await fetch(`${API}/api/stats`);
+                const data = await res.json();
+                log(`Stats: ${JSON.stringify(data, null, 2)}`, 'success');
+            } catch (err) {
+                log(`Stats FAILED: ${err.message}`, 'error');
+            }
+        }
+        
+        function testWS() {
+            log('Testing WebSocket...', 'info');
+            try {
+                const ws = new WebSocket(WS);
+                
+                ws.onopen = () => {
+                    log('WebSocket CONNECTED', 'success');
+                };
+                
+                ws.onclose = () => {
+                    log('WebSocket disconnected', 'info');
+                };
+                
+                ws.onerror = (err) => {
+                    log(`WebSocket ERROR: ${err.type}`, 'error');
+                };
+                
+                ws.onmessage = (e) => {
+                    log(`WebSocket message: ${e.data.substring(0, 100)}...`, 'success');
+                };
+                
+                setTimeout(() => ws.close(), 3000);
+            } catch (err) {
+                log(`WebSocket FAILED: ${err.message}`, 'error');
+            }
+        }
+        
+        // Auto-run health check on load
+        window.onload = () => {
+            log('Page loaded. Click buttons above to test.', 'info');
+            log(`Using API: ${API}`, 'info');
+            log(`Using WS: ${WS}`, 'info');
+        };
+    </script>
+</body>
+</html>

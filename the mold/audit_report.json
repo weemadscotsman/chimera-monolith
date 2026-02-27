@@ -1,0 +1,29 @@
+{
+  "timestamp": "2026-02-17T21:06:16.912114",
+  "results": {
+    "pass": 62,
+    "fail": 0,
+    "warn": 19
+  },
+  "missing_dependencies": [
+    "pydantic-settings",
+    "google-generativeai",
+    "python-jose",
+    "python-multipart",
+    "sqlite-fts4",
+    "chardet",
+    "ast-decompiler",
+    "restrictedpython",
+    "pyautogui",
+    "pynput",
+    "sounddevice",
+    "pyaudio",
+    "pyttsx3",
+    "wavio",
+    "opencv-python",
+    "dnspython",
+    "prometheus-client",
+    "structlog"
+  ],
+  "status": "PASSED"
+}

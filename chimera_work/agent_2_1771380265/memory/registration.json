@@ -1,0 +1,13 @@
+{
+  "agent_id": "agent_2_1771380265",
+  "name": "CodeAI",
+  "capabilities": [
+    "code_review",
+    "ai_review",
+    "read_file",
+    "write_file",
+    "ai_code"
+  ],
+  "status": "active",
+  "started_at": 1771380265.9544077
+}

@@ -1,0 +1,22 @@
+{
+  "_comment": "CHIMERA AI Configuration - Copy to chimera_config.json and fill in your values",
+  
+  "openrouter_key": "",
+  
+  "youtube_api_key": "",
+  "youtube_channel_id": "",
+  
+  "x_bearer_token": "",
+  "x_username": "",
+  
+  "asana_token": "",
+  "asana_project_id": "",
+  
+  "smtp_server": "smtp.gmail.com",
+  "smtp_port": 587,
+  "sender_email": "",
+  "sender_password": "",
+  "notification_email": "",
+  
+  "code_paths": ["."]
+}

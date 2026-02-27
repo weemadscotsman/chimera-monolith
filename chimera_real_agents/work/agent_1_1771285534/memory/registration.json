@@ -1,0 +1,10 @@
+{
+  "agent_id": "agent_1_1771285534",
+  "name": "ShellMaster-Alpha",
+  "capabilities": [
+    "shell",
+    "analyze"
+  ],
+  "status": "active",
+  "started_at": 1771285534.7619028
+}

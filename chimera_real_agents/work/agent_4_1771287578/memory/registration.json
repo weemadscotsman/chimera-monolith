@@ -1,0 +1,11 @@
+{
+  "agent_id": "agent_4_1771287578",
+  "name": "FileScanner",
+  "capabilities": [
+    "shell",
+    "read_file",
+    "ai_code"
+  ],
+  "status": "active",
+  "started_at": 1771287578.988013
+}

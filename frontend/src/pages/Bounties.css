@@ -1,0 +1,248 @@
+.bounties-page {
+  max-width: 900px;
+}
+
+.bounty-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.stat-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.stat-card.highlight {
+  border-color: var(--text-primary);
+  box-shadow: var(--glow);
+}
+
+.stat-number {
+  display: block;
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.stat-label {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  letter-spacing: 0.1em;
+  margin-top: 0.5rem;
+}
+
+.create-bounty-cta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.cta-content h3 {
+  color: var(--text-primary);
+  margin-bottom: 0.25rem;
+}
+
+.cta-content p {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.bounties-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.bounty-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1.5rem;
+}
+
+.bounty-card.claimed {
+  opacity: 0.6;
+  border-color: var(--text-dim);
+}
+
+.bounty-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.bounty-title {
+  font-size: 1.1rem;
+  color: var(--text-primary);
+  margin: 0 0 0.25rem 0;
+}
+
+.bounty-creator {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.bounty-creator .reputation {
+  color: var(--text-secondary);
+}
+
+.bounty-reward {
+  text-align: right;
+}
+
+.reward-amount {
+  display: block;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.reward-unit {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.bounty-description {
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 1rem;
+}
+
+.bounty-requirements {
+  background: var(--bg-tertiary);
+  border-radius: 4px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.bounty-requirements h4 {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 0.75rem;
+}
+
+.bounty-requirements ul {
+  margin: 0;
+  padding-left: 1.25rem;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.bounty-requirements li {
+  margin-bottom: 0.25rem;
+}
+
+.bounty-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.claimed-badge {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  padding: 0.5rem 1rem;
+  background: var(--bg-tertiary);
+  border-radius: 4px;
+}
+
+.deadline {
+  font-size: 0.8rem;
+  color: var(--warning);
+}
+
+.bounties-info {
+  margin-top: 2rem;
+  padding: 1.5rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.bounties-info h4 {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+
+.bounties-info ol {
+  margin: 0 0 1rem 0;
+  padding-left: 1.5rem;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.bounties-info li {
+  margin-bottom: 0.5rem;
+}
+
+.bounties-note {
+  padding: 1rem;
+  background: var(--bg-tertiary);
+  border-left: 3px solid var(--text-primary);
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.bounties-note strong {
+  color: var(--text-primary);
+}
+
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem;
+  gap: 1rem;
+  color: var(--text-muted);
+}
+
+.loading-pulse {
+  font-size: 2rem;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+  background: var(--bg-secondary);
+  border: 1px dashed var(--border);
+  border-radius: 4px;
+}
+
+.empty-icon {
+  font-size: 3rem;
+  color: var(--text-dim);
+  margin-bottom: 1rem;
+}
+
+.empty-hint {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  margin-top: 1rem;
+  padding: 1rem;
+  background: var(--bg-tertiary);
+  border-radius: 4px;
+}

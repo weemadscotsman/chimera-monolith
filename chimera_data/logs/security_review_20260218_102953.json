@@ -1,0 +1,79 @@
+{
+  "timestamp": "2026-02-18T10:29:33.650675",
+  "code_review": [],
+  "network_scan": [
+    "Port 135 (Unknown)",
+    "Port 445 (Unknown)",
+    "Port 5040 (Unknown)",
+    "Port 49664 (Unknown)",
+    "Port 49665 (Unknown)",
+    "Port 49666 (Unknown)",
+    "Port 49667 (Unknown)",
+    "Port 49674 (Unknown)",
+    "Port 631 (Unknown)",
+    "Port 5494 (Unknown)",
+    "Port 18789 (Unknown)",
+    "Port 18792 (Unknown)",
+    "Port 26739 (Unknown)",
+    "Port 53125 (Unknown)",
+    "Port 53126 (Unknown)",
+    "Port 54087 (Unknown)",
+    "Port 54088 (Unknown)",
+    "Port 60873 (Unknown)",
+    "Port 60874 (Unknown)",
+    "Port 60875 (Unknown)"
+  ],
+  "dependency_check": [
+    {
+      "type": "outdated_python",
+      "package": "anthropic",
+      "current": "0.79.0",
+      "latest": "0.81.0",
+      "severity": "LOW"
+    },
+    {
+      "type": "outdated_python",
+      "package": "google-ai-generativelanguage",
+      "current": "0.6.15",
+      "latest": "0.10.0",
+      "severity": "LOW"
+    },
+    {
+      "type": "outdated_python",
+      "package": "grpcio-status",
+      "current": "1.71.2",
+      "latest": "1.78.0",
+      "severity": "LOW"
+    },
+    {
+      "type": "outdated_python",
+      "package": "pip",
+      "current": "25.0.1",
+      "latest": "26.0.1",
+      "severity": "LOW"
+    },
+    {
+      "type": "outdated_python",
+      "package": "protobuf",
+      "current": "5.29.6",
+      "latest": "6.33.5",
+      "severity": "LOW"
+    },
+    {
+      "type": "outdated_python",
+      "package": "python-socks",
+      "current": "2.8.0",
+      "latest": "2.8.1",
+      "severity": "LOW"
+    },
+    {
+      "type": "outdated_python",
+      "package": "uvicorn",
+      "current": "0.40.0",
+      "latest": "0.41.0",
+      "severity": "LOW"
+    }
+  ],
+  "ai_analysis": null,
+  "severity": "MEDIUM"
+}

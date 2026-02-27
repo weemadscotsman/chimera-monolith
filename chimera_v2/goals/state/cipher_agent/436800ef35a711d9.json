@@ -1,0 +1,23 @@
+{
+  "goal_id": "436800ef35a711d9",
+  "description": "Initialize CHIMERA v2",
+  "goal_type": "mission",
+  "parent_id": null,
+  "subgoals": [],
+  "status": "GoalStatus.PENDING",
+  "priority": "GoalPriority.HIGH",
+  "created_at": 1771278652.4091167,
+  "started_at": null,
+  "completed_at": null,
+  "deadline": null,
+  "estimated_duration": null,
+  "success_criteria": [],
+  "failure_conditions": [],
+  "context": {},
+  "depends_on": [],
+  "blocks": [],
+  "progress": 0.0,
+  "progress_notes": [],
+  "tags": [],
+  "source": "user"
+}
